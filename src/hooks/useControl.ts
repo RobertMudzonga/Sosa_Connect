@@ -80,7 +80,17 @@ export const useDisputes = (status: string) => useQuery({ queryKey: ['ops', 'con
 export const useSimilarProducts = (id?: string) =>
   useQuery({ queryKey: ['ops', 'control', 'similar', id], enabled: !!id, queryFn: () => get<{ id: string; slug: string; title: string; status: string; offerCount: number; similarity: number }[]>(`/control/products/${id}/similar`) });
 
+export interface OpsAlert { id: string; kind: 'DELIVERY' | 'MONEY'; subjectId: string; reason: string; message: string; createdAt: string }
+export interface MoneyCheck {
+  key: string; severity: 'high' | 'medium' | 'low'; label: string; hint: string; count: number; amountUsd?: number;
+  items: { id: string; title: string; detail: string; action?: 'MARK_REFUND_PAID' }[];
+}
+export interface WatchReport { alerts: OpsAlert[]; money: { generatedAt: string; issues: number; checks: MoneyCheck[] } }
+export const useWatch = () => useQuery({ queryKey: ['ops', 'control', 'watch'], refetchInterval: 60_000, queryFn: () => get<WatchReport>('/control/watch') });
+
 export const controlApi = {
+  runWatch: () => post<WatchReport>('/control/watch/run', {}),
+  markRefundPaid: (returnId: string, reference: string) => post(`/control/refunds/${returnId}/paid`, { reference }),
   createTown: (body: Partial<TownRow>) => post<TownRow>('/control/cities', body),
   updateTown: (id: string, body: Partial<TownRow>) => patch<TownRow>(`/control/cities/${id}`, body),
   createSuburb: (cityId: string, body: { name: string; lat?: number; lng?: number; zoneId?: string | null }) => post<TownRow>(`/control/cities/${cityId}/suburbs`, body),

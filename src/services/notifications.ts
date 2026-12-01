@@ -93,6 +93,7 @@ export const usePushNotifications = () => {
       if (data?.type === 'EMERGENCY_ALERT') router.push('/admin/alerts');
       else if (data?.type === 'STORE_ORDER') router.push('/merchant/orders');
       else if (data?.type === 'DELIVERY_JOB') router.push('/drive');
+      else if (data?.type === 'OPS_ALERT') router.push('/ops/watch');
       else if (data?.type === 'NEW_ORDER') router.push('/seller/orders');
       else if (data?.type === 'NEW_DELIVERY') router.push('/driver');
       else if (data?.type === 'PRODUCT_REQUEST') router.push('/merchant/requests');

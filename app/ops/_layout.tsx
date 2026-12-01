@@ -19,6 +19,7 @@ export default function OpsLayout() {
       <Stack.Screen name="fees" options={{ title: 'Distance fees' }} />
       <Stack.Screen name="dispatch" options={{ title: 'Live dispatch' }} />
       <Stack.Screen name="disputes" options={{ title: 'Disputes' }} />
+      <Stack.Screen name="watch" options={{ title: 'Alerts & money checks' }} />
       <Stack.Screen name="locations" options={{ title: 'Towns & zones' }} />
       <Stack.Screen name="location" options={{ title: 'Town' }} />
       <Stack.Screen name="zone-pricing" options={{ title: 'Zone prices' }} />

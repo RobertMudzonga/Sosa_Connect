@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
-import { PackageOpen, Boxes, Truck, Store, Banknote, Undo2, BarChart3, ShieldCheck, Wallet, SlidersHorizontal, Users, ChevronRight, Tag, BookOpen, FilePlus2, Radar, Scale, Map, MapPinned, Utensils } from 'lucide-react-native';
+import { PackageOpen, Boxes, Truck, Store, Banknote, Undo2, BarChart3, ShieldCheck, Wallet, SlidersHorizontal, Users, ChevronRight, Tag, BookOpen, FilePlus2, Radar, Scale, Map, MapPinned, Utensils, ShieldAlert } from 'lucide-react-native';
 import { Typography } from '@/src/components/common/Typography';
 import { useMarketTheme } from '@/src/components/marketplace/useMarketTheme';
 import { useStaffMe, useMarketSettings, StaffRole } from '@/src/hooks/useOps';
@@ -14,6 +14,7 @@ type Tool = { route: string; label: string; hint: string; icon: typeof Truck; ro
 const TOOLS: Tool[] = [
   { route: '/ops/admin', label: 'Marketplace overview', hint: 'Sales, revenue and what needs attention', icon: BarChart3, roles: ['ADMIN'] },
   { route: '/ops/dispatch', label: 'Live dispatch', hint: 'Late parcels: move to another store, re-offer to drivers, cancel', icon: Radar, roles: ['ADMIN'] },
+  { route: '/ops/watch', label: 'Alerts & money checks', hint: 'Stuck parcels, refunds to pay by hand, wallet and cash checks', icon: ShieldAlert, roles: ['ADMIN'] },
   { route: '/ops/disputes', label: 'Disputes', hint: 'Settle returns with one-tap refunds; freeze store earnings', icon: Scale, roles: ['ADMIN'] },
   { route: '/ops/receiving', label: 'Receive stock', hint: 'Count in sellers’ inbound deliveries', icon: Boxes, roles: ['WAREHOUSE', 'ADMIN'], hub: true },
   { route: '/ops/hub', label: 'Pick, pack & dispatch', hint: 'Today’s parcels, pick list, drivers and couriers', icon: PackageOpen, roles: ['WAREHOUSE', 'ADMIN'], hub: true },
