@@ -151,7 +151,13 @@ function ConnectionBanner() {
   useEffect(() => {
     const check = () => setFailing(qc.getQueryCache().getAll().some((q) => q.state.status === 'error' && (q.state.error as { response?: unknown })?.response === undefined && q.queryKey[0] === 'workspace'));
     check();
-    return qc.getQueryCache().subscribe(check);
+    // Cache events can fire while another component renders; update on the next tick instead
+    let pending: ReturnType<typeof setTimeout> | null = null;
+    const unsubscribe = qc.getQueryCache().subscribe(() => {
+      if (pending) return;
+      pending = setTimeout(() => { pending = null; check(); }, 0);
+    });
+    return () => { unsubscribe(); if (pending) clearTimeout(pending); };
   }, [qc, fetching]);
   if (!failing) return null;
   return (

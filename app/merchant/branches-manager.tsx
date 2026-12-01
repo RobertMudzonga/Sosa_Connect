@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, Switch, RefreshControl } from 'react-native';
+import { View, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, RefreshControl } from 'react-native';
 import { Stack, useRouter } from 'expo-router';
-import { MapPin, Clock, AlertCircle, CheckCircle2, AlertTriangle, Plus } from 'lucide-react-native';
+import { MapPin, Clock, AlertCircle, CheckCircle2, AlertTriangle } from 'lucide-react-native';
 import { Typography } from '@/src/components/common/Typography';
 import { Button } from '@/src/components/common/Button';
 import { Panel } from '@/src/components/merchant/ui';
@@ -247,7 +247,7 @@ function BranchCard({
             <View style={[styles.alert, { backgroundColor: theme.error + '15', borderColor: theme.error }]}>
               <AlertTriangle size={14} color={theme.error} />
               <Typography variant="caption" color={theme.error} style={styles.flex}>
-                This branch is closed. Orders won't go here.
+                This branch is closed. Orders won’t go here.
               </Typography>
             </View>
           )}
@@ -275,29 +275,23 @@ function DetailRow({ label, value }: { label: string; value: string }) {
   );
 }
 
-function formatHours(hours: any): string {
-  if (!hours || Object.keys(hours).length === 0) return '24/7';
-
+/** One line for a branch's week. No hours at all means it never opens (orders can't be placed). */
+function formatHours(hours: Partial<Record<string, [string, string][]>> | null | undefined): string {
   const days = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-  const dayNames: Record<string, string> = {
-    mon: 'Mon',
-    tue: 'Tue',
-    wed: 'Wed',
-    thu: 'Thu',
-    fri: 'Fri',
-    sat: 'Sat',
-    sun: 'Sun',
-  };
-
-  // Check if same hours all week
-  const hoursList = days.map((d) => hours[d]?.[0]);
-  if (hoursList.every((h) => h === hoursList[0])) {
-    if (hoursList[0]) {
-      return `${hoursList[0][0]} - ${hoursList[0][1]} daily`;
-    }
+  const label: Record<string, string> = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
+  const text = (d: string) => (hours?.[d]?.length ? hours[d]!.map(([a, b]) => `${a}–${b}`).join(', ') : 'closed');
+  const open = days.filter((d) => hours?.[d]?.length);
+  if (!open.length) return 'No opening hours set: buyers can’t order. Edit the branch to add them.';
+  // Group consecutive days with the same hours: "Mon–Fri 08:00–17:00 · Sat 08:00–13:00 · Sun closed"
+  const groups: { from: string; to: string; hours: string }[] = [];
+  for (const d of days) {
+    const h = text(d);
+    const last = groups[groups.length - 1];
+    if (last && last.hours === h) last.to = d;
+    else groups.push({ from: d, to: d, hours: h });
   }
-
-  return 'See details';
+  if (groups.length === 1) return `Every day ${groups[0].hours}`;
+  return groups.map((g) => `${label[g.from]}${g.to !== g.from ? `–${label[g.to]}` : ''} ${g.hours}`).join(' · ');
 }
 
 const styles = StyleSheet.create({

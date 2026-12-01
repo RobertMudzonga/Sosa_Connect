@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
-import { CheckCircle2, Circle } from 'lucide-react-native';
+import { CheckCircle2 } from 'lucide-react-native';
 import { Typography } from '@/src/components/common/Typography';
 import { Button } from '@/src/components/common/Button';
 import { OptionPicker } from '@/src/components/common/OptionPicker';
@@ -32,7 +32,7 @@ export default function MerchantOnboarding() {
   const [cityId, setCityId] = useState<string | null>(null);
   const [description, setDescription] = useState('');
 
-  const steps: Array<{ key: Step; label: string; completed: boolean }> = [
+  const steps: { key: Step; label: string; completed: boolean }[] = [
     { key: 'account', label: 'Account details', completed: !!businessName.trim() },
     { key: 'business', label: 'Business info', completed: !!(tier === 'REGISTERED' ? taxNumber.trim() : nationalId.trim()) && !!phone.trim() },
     { key: 'location', label: 'Location', completed: !!cityId },
@@ -153,7 +153,7 @@ export default function MerchantOnboarding() {
             onChange={setCityId}
           />
           <Typography variant="caption" color={t.textSecondary} style={styles.stepHint}>
-            Buyers will see your location. You'll add your store branch address in the next step.
+            Buyers will see your location. You’ll add your store branch address in the next step.
           </Typography>
         </Panel>
       )}
@@ -169,7 +169,7 @@ export default function MerchantOnboarding() {
             </Typography>
           </View>
           <View style={styles.nextSteps}>
-            <Typography variant="bodySm" weight="bold">What's next:</Typography>
+            <Typography variant="bodySm" weight="bold">What’s next:</Typography>
             <Bullet text="Add your store branches with their addresses and hours" />
             <Bullet text="Upload products from our catalog or request new ones" />
             <Bullet text="Set stock levels and pricing" />

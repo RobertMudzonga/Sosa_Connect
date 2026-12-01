@@ -1,144 +1,195 @@
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, ScrollView, Switch, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, Switch, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { useRouter } from 'expo-router';
+import { CheckCircle2, ChevronRight, LogOut, MapPin, Star, AlertTriangle } from 'lucide-react-native';
 import { Typography } from '@/src/components/common/Typography';
 import { Button } from '@/src/components/common/Button';
-import { Card } from '@/src/components/common/Card';
-import { TextField } from '@/src/components/common/TextField';
-import { theme } from '@/src/theme/colors';
-import { spacing } from '@/src/theme/spacing';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useMyProvider, useMyProviderStats, useUpdateMyProvider } from '@/src/hooks/useProviders';
-import { formatMoney, getErrorMessage } from '@/src/utils/format';
+import { Panel, Field, parseAmount } from '@/src/components/merchant/ui';
+import { CoordinateField } from '@/src/components/map/CoordinateField';
+import { MapPoint } from '@/src/components/map/mapHtml';
+import { useMarketTheme } from '@/src/components/marketplace/useMarketTheme';
+import { WorkspacePage } from '@/src/components/workspace/WorkspaceChrome';
+import { useMyProvider } from '@/src/hooks/useProviders';
+import { useProviderSummary, useWorkspaceAction } from '@/src/hooks/useWorkspace';
+import { useAuthStore } from '@/src/store/auth-store';
+import { useCartStore } from '@/src/store/cart-store';
+import { useFavouritesStore } from '@/src/store/favourites-store';
+import { unregisterFromPush } from '@/src/services/notifications';
+import { api } from '@/src/services/api';
+import { getErrorMessage } from '@/src/utils/format';
 import { notify } from '@/src/utils/notify';
+import { radius, spacing } from '@/src/theme/spacing';
 
-const toNumber = (v: string) => (v.trim() === '' ? undefined : Number(v));
+const intOrUndef = (s: string) => (s.trim() === '' ? undefined : Number.isFinite(Number(s)) ? Math.round(Number(s)) : NaN);
 
-export default function StoreSettingsScreen() {
-  const colorScheme = useColorScheme() ?? 'dark';
-  const activeTheme = theme[colorScheme];
-  const { data: provider, isLoading } = useMyProvider();
-  const { data: stats } = useMyProviderStats(!!provider);
-  const updateProvider = useUpdateMyProvider();
-
-  const [isOpen, setIsOpen] = useState(true);
-  const [offersDelivery, setOffersDelivery] = useState(true);
-  const [offersCollection, setOffersCollection] = useState(true);
-  const [openingHours, setOpeningHours] = useState('');
-  const [deliveryFee, setDeliveryFee] = useState('');
-  const [minOrder, setMinOrder] = useState('');
-  const [deliveryRadiusKm, setDeliveryRadiusKm] = useState('');
-  const [prepMinutes, setPrepMinutes] = useState('');
-  const [phone, setPhone] = useState('');
-  const [address, setAddress] = useState('');
-  const [description, setDescription] = useState('');
-
-  useEffect(() => {
-    if (!provider) return;
-    setIsOpen(provider.isOpen !== false);
-    setOffersDelivery(provider.offersDelivery !== false);
-    setOffersCollection(provider.offersCollection !== false);
-    setOpeningHours(provider.openingHours ?? '');
-    setDeliveryFee(provider.deliveryFee?.toString() ?? '');
-    setMinOrder(provider.minOrder?.toString() ?? '');
-    setDeliveryRadiusKm(provider.deliveryRadiusKm?.toString() ?? '');
-    setPrepMinutes(provider.estimatedPrepMinutes?.toString() ?? '');
-    setPhone(provider.phone ?? '');
-    setAddress(provider.address ?? '');
-    setDescription(provider.description ?? '');
-  }, [provider]);
-
-  if (isLoading) return <ActivityIndicator style={{ marginTop: spacing.xl }} color={activeTheme.primary} />;
-  if (!provider) {
-    return <Typography align="center" color={activeTheme.textSecondary} style={{ marginTop: spacing.xl }}>No store found for this account.</Typography>;
-  }
-
-  const handleSave = async () => {
-    const numbers = { deliveryFee: toNumber(deliveryFee), minOrder: toNumber(minOrder), deliveryRadiusKm: toNumber(deliveryRadiusKm), estimatedPrepMinutes: toNumber(prepMinutes) };
-    if (Object.values(numbers).some((n) => n !== undefined && (Number.isNaN(n) || n < 0))) {
-      notify('Check your numbers', 'Fees, minimum order, radius and prep time must be positive numbers.');
-      return;
-    }
-    if (!offersDelivery && !offersCollection) {
-      notify('Choose at least one', 'Offer delivery, collection, or both.');
-      return;
-    }
-    try {
-      await updateProvider.mutateAsync({
-        isOpen, offersDelivery, offersCollection,
-        openingHours: openingHours.trim() || undefined,
-        phone: phone.trim() || undefined,
-        address: address.trim() || undefined,
-        description: description.trim() || undefined,
-        ...numbers,
-      });
-      notify('Saved', 'Your store settings have been updated.');
-    } catch (error) {
-      notify('Could not save', getErrorMessage(error));
-    }
-  };
-
+function Toggle({ label, hint, value, onChange }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void }) {
+  const t = useMarketTheme();
   return (
-    <ScrollView style={{ backgroundColor: activeTheme.background }} contentContainerStyle={styles.scroll}>
-      {stats && (
-        <Card variant="flat" style={styles.stats}>
-          <Typography variant="body" weight="bold">Earnings</Typography>
-          <View style={styles.statsRow}>
-            <View style={styles.stat}>
-              <Typography variant="h3" weight="bold">{formatMoney(stats.revenueToday, stats.currency)}</Typography>
-              <Typography variant="caption" color={activeTheme.textSecondary}>Today · {stats.ordersToday} orders</Typography>
-            </View>
-            <View style={styles.stat}>
-              <Typography variant="h3" weight="bold">{formatMoney(stats.revenueMonth, stats.currency)}</Typography>
-              <Typography variant="caption" color={activeTheme.textSecondary}>This month</Typography>
-            </View>
-          </View>
-        </Card>
-      )}
-
-      <Card variant="outlined" style={styles.toggles}>
-        <ToggleRow label="Store is open" hint="Turn off to stop receiving orders" value={isOpen} onChange={setIsOpen} />
-        <ToggleRow label="Offer delivery" value={offersDelivery} onChange={setOffersDelivery} />
-        <ToggleRow label="Offer collection" value={offersCollection} onChange={setOffersCollection} />
-      </Card>
-
-      <TextField label="Opening hours" placeholder="e.g. Mon–Sat 08:00–20:00" value={openingHours} onChangeText={setOpeningHours} />
-      <View style={styles.twoCol}>
-        <View style={{ flex: 1 }}><TextField label="Delivery fee" keyboardType="decimal-pad" value={deliveryFee} onChangeText={setDeliveryFee} /></View>
-        <View style={{ flex: 1 }}><TextField label="Minimum order" keyboardType="decimal-pad" value={minOrder} onChangeText={setMinOrder} /></View>
+    <View style={styles.toggle}>
+      <View style={styles.flex}>
+        <Typography variant="bodySm" weight="semibold">{label}</Typography>
+        {!!hint && <Typography variant="caption" color={t.textSecondary}>{hint}</Typography>}
       </View>
-      <View style={styles.twoCol}>
-        <View style={{ flex: 1 }}><TextField label="Delivery radius (km)" keyboardType="decimal-pad" value={deliveryRadiusKm} onChangeText={setDeliveryRadiusKm} /></View>
-        <View style={{ flex: 1 }}><TextField label="Prep time (min)" keyboardType="number-pad" value={prepMinutes} onChangeText={setPrepMinutes} /></View>
-      </View>
-      <TextField label="Store phone" keyboardType="phone-pad" value={phone} onChangeText={setPhone} />
-      <TextField label="Store address" value={address} onChangeText={setAddress} hint="Shown to customers who collect" />
-      <TextField label="Description" value={description} onChangeText={setDescription} multiline />
-
-      <Button label="Save settings" variant="primary" size="lg" loading={updateProvider.isPending} onPress={handleSave} />
-    </ScrollView>
+      <Switch value={value} onValueChange={onChange} accessibilityLabel={label} />
+    </View>
   );
 }
 
-const ToggleRow = ({ label, hint, value, onChange }: { label: string; hint?: string; value: boolean; onChange: (v: boolean) => void }) => {
-  const colorScheme = useColorScheme() ?? 'dark';
-  const activeTheme = theme[colorScheme];
-  return (
-    <View style={styles.toggleRow}>
-      <View style={{ flex: 1 }}>
-        <Typography variant="body" weight="semibold">{label}</Typography>
-        {!!hint && <Typography variant="caption" color={activeTheme.textSecondary}>{hint}</Typography>}
+/** Provider profile: business details, location pin, hours and how buyers can get their order */
+export default function ProviderProfileScreen() {
+  const t = useMarketTheme();
+  const router = useRouter();
+  const { data: provider, isLoading, error, refetch } = useMyProvider();
+  const { data: summary } = useProviderSummary();
+  const save = useWorkspaceAction((dto: Record<string, unknown>) => api.patch('/providers/me', dto));
+
+  const [businessName, setBusinessName] = useState('');
+  const [description, setDescription] = useState('');
+  const [phone, setPhone] = useState('');
+  const [city, setCity] = useState('');
+  const [address, setAddress] = useState('');
+  const [pin, setPin] = useState<MapPoint | null>(null);
+  const [openingHours, setOpeningHours] = useState('');
+  const [offersDelivery, setOffersDelivery] = useState(true);
+  const [offersCollection, setOffersCollection] = useState(true);
+  const [deliveryFee, setDeliveryFee] = useState('');
+  const [minOrder, setMinOrder] = useState('');
+  const [radiusKm, setRadiusKm] = useState('');
+  const [prep, setPrep] = useState('');
+
+  useEffect(() => {
+    if (!provider) return;
+    setBusinessName(provider.businessName ?? '');
+    setDescription(provider.description ?? '');
+    setPhone(provider.phone ?? '');
+    setCity(provider.city ?? '');
+    setAddress(provider.address ?? '');
+    setPin(provider.lat != null && provider.lng != null ? { lat: provider.lat, lng: provider.lng } : null);
+    setOpeningHours(provider.openingHours ?? '');
+    setOffersDelivery(provider.offersDelivery !== false);
+    setOffersCollection(provider.offersCollection !== false);
+    setDeliveryFee(provider.deliveryFee?.toString() ?? '');
+    setMinOrder(provider.minOrder?.toString() ?? '');
+    setRadiusKm(provider.deliveryRadiusKm?.toString() ?? '');
+    setPrep(provider.estimatedPrepMinutes?.toString() ?? '');
+  }, [provider]);
+
+  if (isLoading) return <View style={[styles.center, { backgroundColor: t.background }]}><ActivityIndicator color={t.accent} /></View>;
+  if (!provider) {
+    return (
+      <View style={[styles.center, { backgroundColor: t.background }]}>
+        <Typography color={t.textSecondary} align="center">{getErrorMessage(error, 'No business found for this account.')}</Typography>
+        <Button label="Try again" size="sm" variant="outline" onPress={() => refetch()} />
       </View>
-      <Switch value={value} onValueChange={onChange} />
-    </View>
+    );
+  }
+
+  const handleSave = async () => {
+    const numbers = { deliveryFee: parseAmount(deliveryFee), minOrder: parseAmount(minOrder), deliveryRadiusKm: parseAmount(radiusKm), estimatedPrepMinutes: intOrUndef(prep) };
+    if (Number.isNaN(numbers.estimatedPrepMinutes as number)) return notify('Check the prep time', 'Enter the usual minutes, e.g. 20.');
+    if ((deliveryFee.trim() && numbers.deliveryFee === undefined) || (minOrder.trim() && numbers.minOrder === undefined) || (radiusKm.trim() && numbers.deliveryRadiusKm === undefined)) {
+      return notify('Check your numbers', 'Fees, minimum order and radius must be numbers, e.g. 2.50.');
+    }
+    if (!offersDelivery && !offersCollection) return notify('Choose at least one', 'Offer delivery, collection, or both.');
+    if (businessName.trim().length < 2) return notify('Business name', 'Enter your business name.');
+    if (phone.trim() && !/^\+?[0-9]{7,15}$/.test(phone.replace(/\s/g, ''))) return notify('Check the phone number', 'Use digits only, e.g. +263771234567.');
+    try {
+      await save.mutateAsync({
+        businessName: businessName.trim(),
+        description: description.trim() || undefined,
+        phone: phone.replace(/\s/g, '') || undefined,
+        city: city.trim() || undefined,
+        address: address.trim() || undefined,
+        ...(pin ? { lat: pin.lat, lng: pin.lng } : {}),
+        openingHours: openingHours.trim() || undefined,
+        offersDelivery, offersCollection,
+        ...Object.fromEntries(Object.entries(numbers).filter(([, v]) => v !== undefined)),
+      });
+      notify('Saved', 'Your profile is up to date.');
+    } catch (e) {
+      notify('Not saved', getErrorMessage(e, 'Check your connection and try again; nothing was changed.'));
+    }
+  };
+
+  const signOut = async () => {
+    await unregisterFromPush();
+    const { refreshToken } = useAuthStore.getState();
+    if (refreshToken) await api.post('/auth/logout', { refreshToken }).catch(() => undefined);
+    useCartStore.getState().clearCart();
+    useFavouritesStore.getState().setItems([]);
+    useAuthStore.getState().clearAuth();
+    router.replace('/(auth)/login');
+  };
+
+  const radiusNum = parseAmount(radiusKm);
+  const readiness = [
+    { ok: !!pin, text: pin ? 'Map pin set: buyers searching nearby can find you.' : 'No map pin yet: you won’t show up in “near me” searches until you set one.' },
+    { ok: !offersDelivery || !!radiusNum, text: !offersDelivery ? 'Collection only: buyers anywhere can find you, and come to you.' : radiusNum ? `You deliver up to ${radiusNum} km from your pin.` : 'Set a delivery radius so buyers too far away aren’t offered delivery.' },
+    { ok: !!summary?.provider.isOpen, text: summary?.provider.isOpen ? 'Open for orders.' : 'Closed: switch to open on Home when you’re ready.' },
+  ];
+
+  return (
+    <WorkspacePage>
+      <Typography variant="h3" weight="bold">Profile</Typography>
+
+      <Panel title="Can buyers find you?">
+        {readiness.map((r) => (
+          <View key={r.text} style={styles.ready}>
+            {r.ok ? <CheckCircle2 size={18} color={t.success} /> : <AlertTriangle size={18} color={t.warning} />}
+            <Typography variant="bodySm" style={styles.flex}>{r.text}</Typography>
+          </View>
+        ))}
+      </Panel>
+
+      <Panel title="Business">
+        <Field label="Business name" value={businessName} onChangeText={setBusinessName} />
+        <Field label="What you offer" value={description} onChangeText={setDescription} multiline placeholder="e.g. Home-cooked sadza and stews, delivered hot" style={styles.multi} />
+        <Field label="Phone for customers" value={phone} onChangeText={setPhone} keyboardType="phone-pad" placeholder="+263771234567" />
+      </Panel>
+
+      <Panel title="Location" right={<MapPin size={18} color={t.accent} />}>
+        <CoordinateField label="Map pin" value={pin} onChange={setPin} hint="Drag the pin to your door or counter. This is how buyers nearby find you, and where drivers collect." />
+        <Field label="Town" value={city} onChangeText={setCity} placeholder="e.g. Harare" />
+        <Field label="Address" value={address} onChangeText={setAddress} hint="Shown to customers who collect" />
+      </Panel>
+
+      <Panel title="Hours & orders">
+        <Field label="Opening hours" value={openingHours} onChangeText={setOpeningHours} placeholder="e.g. Mon–Sat 08:00–20:00, Sun closed" />
+        <Field label="Usual prep time (minutes)" value={prep} onChangeText={setPrep} keyboardType="number-pad" placeholder="20" />
+        <Toggle label="Delivery" hint="A Kuwana driver, or your own rider, takes it to the customer" value={offersDelivery} onChange={setOffersDelivery} />
+        <Toggle label="Collection" hint="The customer comes to you" value={offersCollection} onChange={setOffersCollection} />
+        {offersDelivery && (
+          <>
+            <View style={styles.two}>
+              <View style={styles.flex}><Field label="Delivery fee ($)" value={deliveryFee} onChangeText={setDeliveryFee} keyboardType="decimal-pad" placeholder="2.00" /></View>
+              <View style={styles.flex}><Field label="Delivers up to (km)" value={radiusKm} onChangeText={setRadiusKm} keyboardType="decimal-pad" placeholder="8" /></View>
+            </View>
+          </>
+        )}
+        <Field label="Minimum order ($)" value={minOrder} onChangeText={setMinOrder} keyboardType="decimal-pad" placeholder="0" />
+      </Panel>
+
+      <Button label="Save profile" size="lg" loading={save.isPending} onPress={handleSave} />
+
+      <TouchableOpacity onPress={() => router.push('/seller/reviews' as never)} style={[styles.link, { backgroundColor: t.surface, borderColor: t.border }]} accessibilityRole="link">
+        <Star size={18} color={t.star} />
+        <Typography variant="bodySm" weight="semibold" style={styles.flex}>Reviews ({provider.reviewCount ?? 0})</Typography>
+        <ChevronRight size={18} color={t.textSecondary} />
+      </TouchableOpacity>
+      <TouchableOpacity onPress={signOut} style={[styles.link, { backgroundColor: t.surface, borderColor: t.border }]} accessibilityRole="button">
+        <LogOut size={18} color={t.error} />
+        <Typography variant="bodySm" weight="semibold" color={t.error} style={styles.flex}>Sign out</Typography>
+      </TouchableOpacity>
+    </WorkspacePage>
   );
-};
+}
 
 const styles = StyleSheet.create({
-  scroll: { padding: spacing.lg, paddingBottom: 60 },
-  stats: { marginBottom: spacing.md, gap: spacing.sm },
-  statsRow: { flexDirection: 'row', gap: spacing.md },
-  stat: { flex: 1 },
-  toggles: { marginBottom: spacing.lg, gap: spacing.md },
-  toggleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  twoCol: { flexDirection: 'row', gap: spacing.md },
+  flex: { flex: 1 },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: spacing.lg, gap: spacing.md },
+  ready: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+  toggle: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 44 },
+  two: { flexDirection: 'row', gap: spacing.sm },
+  multi: { minHeight: 72, textAlignVertical: 'top' },
+  link: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md, padding: spacing.md, minHeight: 52 },
 });

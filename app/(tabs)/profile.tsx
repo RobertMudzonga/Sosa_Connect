@@ -56,7 +56,7 @@ export default function ProfileScreen() {
   if (role === 'ADMIN') top.push({ id: 'console', label: 'Admin console', icon: Settings, route: '/console' });
   if (role === 'WAREHOUSE' || role === 'PICKUP_AGENT') top.push({ id: 'ops', label: 'Kuwana Operations', icon: Truck, route: '/ops' });
   if (role === 'STORE_STAFF') top.push({ id: 'store-orders', label: 'Store orders', icon: ClipboardList, route: '/merchant/orders' });
-  if (role === 'PROVIDER') top.push({ id: 'seller-orders', label: 'Food & service orders received', icon: ClipboardList, route: '/seller/orders' });
+  if (role === 'PROVIDER') top.push({ id: 'seller', label: 'My business', icon: ClipboardList, route: '/seller' });
   if (role === 'DRIVER') top.push({ id: 'drive', label: 'Driver dashboard', icon: Truck, route: '/drive' });
   if (role === 'SELLER') top.push({ id: 'merchant', label: 'My store', icon: Store, route: '/merchant' });
   MENU_ITEMS.unshift(...top);

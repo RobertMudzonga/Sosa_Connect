@@ -9,7 +9,7 @@ const HOME: Record<Role, string> = {
   SELLER: '/merchant',
   STORE_STAFF: '/merchant/orders',
   DRIVER: '/drive',
-  PROVIDER: '/seller/orders',
+  PROVIDER: '/seller',
   WAREHOUSE: '/ops',
   PICKUP_AGENT: '/ops',
 };

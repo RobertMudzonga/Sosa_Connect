@@ -1,12 +1,25 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, Linking } from 'react-native';
 import { Stack } from 'expo-router';
-import { MessageSquare, HelpCircle, FileText, Phone, Mail, ChevronDown, ChevronUp } from 'lucide-react-native';
+import { MessageSquare, FileText, Mail, ChevronDown, ChevronUp, ChevronRight, Shield } from 'lucide-react-native';
 import { Typography } from '@/src/components/common/Typography';
 import { Button } from '@/src/components/common/Button';
 import { Panel } from '@/src/components/merchant/ui';
 import { useMarketTheme } from '@/src/components/marketplace/useMarketTheme';
 import { radius, spacing } from '@/src/theme/spacing';
+import { useSellerSummary } from '@/src/hooks/useWorkspace';
+import { openWebPage, LEGAL } from '@/src/utils/legal';
+import { notify } from '@/src/utils/notify';
+
+/** Same address the API's legal pages use (SUPPORT_EMAIL) */
+const SUPPORT_EMAIL = 'support@kuwana.co.zw';
+
+function emailSupport(storeName?: string) {
+  const subject = encodeURIComponent(`Seller support — ${storeName ?? 'my store'}`);
+  Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${subject}`).catch(() =>
+    notify('No email app found', `Write to ${SUPPORT_EMAIL} from any email account.`),
+  );
+}
 
 const FAQS = [
   {
@@ -14,15 +27,15 @@ const FAQS = [
     items: [
       {
         q: 'Why is an order taking so long to deliver?',
-        a: 'Orders typically take 24-48 hours for delivery in Harare. Delays can be due to traffic, failed delivery attempts, or customer unavailability. Check the order details in your dashboard for real-time status.',
+        a: 'Store orders are delivered by a Kuwana driver, usually the same day. Delays come from no driver being free nearby, traffic, or the buyer not being home. Open the order in Orders to see where it is right now.',
       },
       {
         q: 'What do I do if a buyer refuses an order?',
-        a: 'If a driver reports a failed delivery, the order returns to your branch. You can either restock it or contact the buyer. The refund process depends on how they paid.',
+        a: 'The driver brings the parcel back to your branch. Confirm it in Orders under “Coming back”; the stock goes back on sale and Kuwana refunds the buyer.',
       },
       {
         q: 'Can I accept orders only from certain areas?',
-        a: 'Your delivery radius is set by Kuwana based on your branch location. We automatically exclude areas too far for cost-effective delivery.',
+        a: 'Kuwana works out who can buy from you from your branch’s map pin and the maximum delivery distance. Buyers too far away see another store, or none.',
       },
     ],
   },
@@ -31,7 +44,7 @@ const FAQS = [
     items: [
       {
         q: 'How do I update my stock levels?',
-        a: 'Go to Inventory Management to view all products. Click on any product to quickly update stock units. Changes take effect immediately for new orders.',
+        a: 'Open the Catalog tab and use + and − (or type the count) on any product. Changes apply to new orders straight away.',
       },
       {
         q: 'What happens if I run out of stock after an order arrives?',
@@ -39,7 +52,7 @@ const FAQS = [
       },
       {
         q: 'How long should prep time be?',
-        a: 'Set realistic prep times based on how long it takes your staff to pick and pack an order. This affects your SLA score and buyer expectations.',
+        a: 'Set how long your staff really need to pick and pack an order. Buyers see delivery times based on it, and packing later than that lowers your on-time score.',
       },
     ],
   },
@@ -48,15 +61,15 @@ const FAQS = [
     items: [
       {
         q: 'When do I get paid?',
-        a: 'Your earnings are held in escrow for 24-48 hours after delivery to allow time for returns. After that period, you can request a payout.',
+        a: 'Each sale is held for 48 hours after delivery (Kuwana can change this) in case the buyer reports a problem. Then it moves to “Ready to withdraw” and you can request a payout.',
       },
       {
         q: 'What fees does Kuwana charge?',
-        a: 'Commission is charged per sale by category (typically 15-25%). Driver fees and fulfillment fees are taken from your earnings. See your ledger for detailed breakdown.',
+        a: 'Kuwana keeps a commission on each sale; the rate depends on the product’s category. Stock kept in a Kuwana hub also pays a fulfilment fee. Delivery is paid by the buyer and Kuwana pays the driver, so it doesn’t come out of your earnings. Every sale in Earnings shows the fees taken.',
       },
       {
         q: 'How do I check my earnings?',
-        a: 'Go to Earnings & Payouts to see your balance, ledger entries, and transaction history. All earnings are in USD.',
+        a: 'Open the Earnings tab: your balances, then every sale, refund, fee and payout. Filter by period, branch or the currency the buyer paid in, and download it as a spreadsheet (CSV). Balances are kept in USD; ZiG sales are converted at the rate on the day.',
       },
     ],
   },
@@ -65,15 +78,15 @@ const FAQS = [
     items: [
       {
         q: 'Why is my account suspended?',
-        a: 'Accounts may be suspended for low SLA scores, too many order cancellations, or pending KYC review. Check your account status or contact support.',
+        a: 'Kuwana suspends a store when something needs checking, for example verification documents or repeated problems with orders. Your Account tab shows the status and any note from Kuwana; email support to resolve it.',
       },
       {
         q: 'How do I improve my SLA score?',
-        a: 'Your SLA score reflects % of orders packed on time. Accept more orders, reduce prep times, and avoid cancellations to improve your score.',
+        a: 'Your on-time score counts orders accepted and packed in time against ones you missed or marked out of stock. Keep stock counts right, accept new orders quickly and close your branch when you can’t take orders.',
       },
       {
         q: 'What is KYC and why do I need it?',
-        a: 'Know Your Customer (KYC) verification confirms your business is legitimate. We need tax registration, ID, and business details to approve your account.',
+        a: 'Verification (KYC) confirms your business is real before buyers can order. Kuwana needs your ID number (or ZIMRA BP number for registered businesses), a branch with a map pin, and a payout account. The Account tab shows what’s still missing.',
       },
     ],
   },
@@ -86,59 +99,35 @@ const FAQS = [
       },
       {
         q: 'Can I manage my store from a web browser?',
-        a: 'Currently, store management is only available on the Kuwana app. You can view your account from a browser but can\'t accept orders there.',
+        a: 'Yes. Everything in the store portal (orders, stock, earnings and branches) works in a web browser as well as in the app.',
       },
       {
         q: 'How do I update my password?',
-        a: 'Go to Account Settings in your profile. Select "Change Password" and enter your current password and new password.',
+        a: 'Open the Account tab, then Privacy & security, and use Change password.',
       },
     ],
-  },
-];
-
-const SUPPORT_CHANNELS = [
-  {
-    type: 'Phone',
-    value: '+263 71 123 4567',
-    icon: Phone,
-    action: () => Linking.openURL('tel:+263711234567'),
-  },
-  {
-    type: 'Email',
-    value: 'seller-support@kuwana.zw',
-    icon: Mail,
-    action: () => Linking.openURL('mailto:seller-support@kuwana.zw'),
   },
 ];
 
 export default function SellerSupport() {
   const t = useMarketTheme();
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const storeName = useSellerSummary().data?.store.name;
 
   return (
     <ScrollView style={{ backgroundColor: t.background }} contentContainerStyle={styles.scroll}>
-      <Stack.Screen options={{ title: 'Seller Support' }} />
+      <Stack.Screen options={{ title: 'Help & support' }} />
 
-      {/* Quick Help */}
-      <Panel title="Need quick help?">
-        <View style={styles.supportGrid}>
-          {SUPPORT_CHANNELS.map((channel) => {
-            const Icon = channel.icon;
-            return (
-              <TouchableOpacity
-                key={channel.type}
-                onPress={channel.action}
-                style={[styles.supportCard, { backgroundColor: t.surfaceVariant }]}
-              >
-                <Icon size={24} color={t.accent} />
-                <Typography variant="caption" weight="bold">{channel.type}</Typography>
-                <Typography variant="caption" color={t.textSecondary} align="center">
-                  {channel.value}
-                </Typography>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+      <Panel title="Contact seller support">
+        <TouchableOpacity onPress={() => emailSupport(storeName)} style={[styles.contact, { backgroundColor: t.surfaceVariant }]} accessibilityRole="button" accessibilityLabel={`Email ${SUPPORT_EMAIL}`}>
+          <Mail size={22} color={t.accent} />
+          <View style={styles.flex}>
+            <Typography variant="bodySm" weight="bold">Email us</Typography>
+            <Typography variant="caption" color={t.textSecondary}>{SUPPORT_EMAIL}</Typography>
+          </View>
+          <ChevronRight size={16} color={t.textSecondary} />
+        </TouchableOpacity>
+        <Typography variant="caption" color={t.textSecondary}>Include the order or parcel reference if your question is about an order.</Typography>
       </Panel>
 
       {/* FAQ Sections */}
@@ -181,43 +170,29 @@ export default function SellerSupport() {
         </View>
       ))}
 
-      {/* Support Ticket */}
-      <Panel title="Need more help?">
-        <Typography variant="bodySm" color={t.textSecondary} style={{ marginBottom: spacing.md }}>
-          If you can't find an answer, contact our seller support team.
+      <Panel title="Still stuck?">
+        <Typography variant="bodySm" color={t.textSecondary}>
+          Send us a message and we’ll reply by email. Your store name is added to the subject for you.
         </Typography>
-        <Button
-          label="Open a support ticket"
-          icon={MessageSquare}
-          onPress={() => alert('Support tickets coming soon')}
-        />
+        <Button label="Email seller support" icon={<MessageSquare size={16} color="#fff" />} onPress={() => emailSupport(storeName)} />
       </Panel>
 
-      {/* Resource Links */}
-      <Panel title="Resources">
-        <TouchableOpacity style={styles.resourceLink}>
+      <Panel title="Policies">
+        <TouchableOpacity style={[styles.resourceLink, { borderColor: t.border }]} onPress={() => openWebPage(LEGAL.terms)} accessibilityRole="link">
           <FileText size={16} color={t.accent} />
           <View style={styles.flex}>
-            <Typography variant="bodySm" weight="semibold">Seller agreement</Typography>
-            <Typography variant="caption" color={t.textSecondary}>Terms and conditions</Typography>
+            <Typography variant="bodySm" weight="semibold">Terms of use</Typography>
+            <Typography variant="caption" color={t.textSecondary}>Includes the rules for selling on Kuwana</Typography>
           </View>
-          <ChevronDown size={16} color={t.textSecondary} />
+          <ChevronRight size={16} color={t.textSecondary} />
         </TouchableOpacity>
-        <TouchableOpacity style={styles.resourceLink}>
-          <FileText size={16} color={t.accent} />
+        <TouchableOpacity style={[styles.resourceLink, { borderColor: t.border }]} onPress={() => openWebPage(LEGAL.privacy)} accessibilityRole="link">
+          <Shield size={16} color={t.accent} />
           <View style={styles.flex}>
-            <Typography variant="bodySm" weight="semibold">Fee structure</Typography>
-            <Typography variant="caption" color={t.textSecondary}>Commissions and charges</Typography>
+            <Typography variant="bodySm" weight="semibold">Privacy policy</Typography>
+            <Typography variant="caption" color={t.textSecondary}>How buyer and seller data is handled</Typography>
           </View>
-          <ChevronDown size={16} color={t.textSecondary} />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.resourceLink}>
-          <FileText size={16} color={t.accent} />
-          <View style={styles.flex}>
-            <Typography variant="bodySm" weight="semibold">Seller handbook</Typography>
-            <Typography variant="caption" color={t.textSecondary}>Best practices and tips</Typography>
-          </View>
-          <ChevronDown size={16} color={t.textSecondary} />
+          <ChevronRight size={16} color={t.textSecondary} />
         </TouchableOpacity>
       </Panel>
     </ScrollView>
@@ -226,12 +201,11 @@ export default function SellerSupport() {
 
 const styles = StyleSheet.create({
   scroll: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  supportGrid: { flexDirection: 'row', gap: spacing.sm },
-  supportCard: { flex: 1, borderRadius: radius.md, padding: spacing.md, alignItems: 'center', gap: spacing.xs },
+  contact: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.md, padding: spacing.md, minHeight: 56 },
   section: { marginTop: spacing.md },
   faqItem: { borderWidth: 1, borderRadius: radius.md, marginBottom: spacing.sm, overflow: 'hidden' },
-  faqQuestion: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md },
+  faqQuestion: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, minHeight: 44 },
   flex: { flex: 1 },
   faqAnswer: { paddingHorizontal: spacing.md, paddingBottom: spacing.md, borderTopWidth: 1, paddingTop: spacing.md },
-  resourceLink: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, borderBottomWidth: 1 },
+  resourceLink: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth, minHeight: 44 },
 });

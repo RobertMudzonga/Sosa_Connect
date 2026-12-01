@@ -1,6 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/src/services/api';
 import { useWorkspaceStore } from '@/src/store/workspace-store';
+import { useMarketStore } from '@/src/store/market-store';
+import { useExchangeRate } from '@/src/hooks/useCatalog';
 
 /** Seller & provider workspace API (/workspace/*). Types mirror Kuwana_BE/src/modules/workspace. */
 
@@ -61,4 +63,16 @@ export function useWorkspaceAction<TVars, TData = unknown>(fn: (vars: TVars) => 
       for (const key of ['workspace', 'store', 'merchant', 'offers', 'branches', 'providers', 'orders']) qc.invalidateQueries({ queryKey: [key] });
     },
   });
+}
+
+/** Money in the currency picked in the header (USD, or ZiG at today's rate) */
+export function useWorkspaceMoney() {
+  const currency = useMarketStore((s) => s.currency);
+  const { data: rate } = useExchangeRate();
+  const zwgPerUsd = rate ? Number((rate as unknown as { rate: number | string }).rate) : null;
+  const two = (n: number) => Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (usd: number) => {
+    const sign = usd < 0 ? '-' : '';
+    return currency === 'ZWG' && zwgPerUsd ? `${sign}ZiG ${two(usd * zwgPerUsd)}` : `${sign}$${two(usd)}`;
+  };
 }
