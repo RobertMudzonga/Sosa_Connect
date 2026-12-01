@@ -44,7 +44,7 @@ export function FleetMap({ data, height = 360, onOpenOrder }: { data: FleetMapDa
     let instance: { apply: (d: unknown) => void; map: { remove: () => void } } | null = null;
     import('@/src/components/map/MapView.web').then(({ loadMapLibre }) => loadMapLibre()).then((gl) => {
       if (cancelled || !host.current) return;
-      // eslint-disable-next-line no-new-func
+       
       const engine = new Function('maplibregl', 'container', 'S', 'send', FLEET_ENGINE);
       instance = engine(gl, host.current as unknown as HTMLElement, fleetStart(centre), (m: object) => handle(JSON.stringify(m)));
       fleet.current = instance;
@@ -55,7 +55,7 @@ export function FleetMap({ data, height = 360, onOpenOrder }: { data: FleetMapDa
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data?.city?.id]);
   useEffect(() => { if (Platform.OS !== 'web') ready.current = false; }, [html]);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   useEffect(push, [data]);
 
   return (

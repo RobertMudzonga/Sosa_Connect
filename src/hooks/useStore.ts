@@ -97,6 +97,40 @@ export const useStoreOrderAction = () =>
 export const useCreateStaff = () =>
   useStoreMutation((dto: { fullName: string; email: string; phone?: string; password: string; branchId: string }) =>
     api.post('/store/staff', dto).then((r) => r.data.data as StoreStaff));
+export interface StoreAnalytics {
+  slaScore: {
+    current: number;
+    trend: Array<{ date: string; value: number }>;
+  };
+  acceptanceRate: {
+    current: number;
+    trend: Array<{ date: string; value: number }>;
+  };
+  avgPackingTime: {
+    current: number;
+    trend: Array<{ date: string; value: number }>;
+  };
+  customerRating: {
+    current: number;
+    count: number;
+    trend: Array<{ date: string; value: number }>;
+  };
+  revenue: {
+    last30Days: number;
+    trend: Array<{ date: string; value: number }>;
+  };
+  performance: {
+    acceptedCount: number;
+    readyOnTimeCount: number;
+    readyLateCount: number;
+    timedOutCount: number;
+    outOfStockCount: number;
+  };
+}
+
+export const useStoreAnalytics = (enabled = true) =>
+  useQuery({ queryKey: ['store', 'analytics'], enabled, queryFn: () => get<StoreAnalytics>('/store/analytics') });
+
 export const useUpdateStaff = () =>
   useStoreMutation(({ id, ...dto }: { id: string; branchId?: string; active?: boolean }) =>
     api.patch(`/store/staff/${id}`, dto).then((r) => r.data.data as StoreStaff));

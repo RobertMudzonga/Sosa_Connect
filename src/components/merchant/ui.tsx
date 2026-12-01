@@ -87,6 +87,90 @@ export const parseAmount = (s: string) => {
 
 export const usd = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+/** Performance metric card with trend indicator */
+export function MetricCard({
+  label,
+  value,
+  unit = '',
+  trend,
+  color = 'accent',
+}: {
+  label: string;
+  value: string | number;
+  unit?: string;
+  trend?: 'up' | 'down' | 'stable';
+  color?: 'accent' | 'success' | 'warning' | 'error';
+}) {
+  const t = useMarketTheme();
+  const colorMap = { accent: t.accent, success: t.success, warning: t.warning, error: t.error };
+  const textColor = colorMap[color];
+
+  return (
+    <View style={[styles.metricCard, shadowXs, { backgroundColor: t.surface, borderColor: t.border }]}>
+      <Typography variant="caption" color={t.textSecondary}>{label}</Typography>
+      <View style={styles.metricValue}>
+        <Typography variant="h2" weight="bold" color={textColor}>
+          {value}{unit}
+        </Typography>
+        {trend && (
+          <Typography variant="caption" color={trend === 'up' ? t.success : trend === 'down' ? t.error : t.textSecondary}>
+            {trend === 'up' ? '↑' : trend === 'down' ? '↓' : '→'}
+          </Typography>
+        )}
+      </View>
+    </View>
+  );
+}
+
+/** Simple sparkline for quick trend visualization */
+export function Sparkline({ data, color = 'accent' }: { data: number[]; color?: 'accent' | 'success' | 'warning' | 'error' }) {
+  if (data.length < 2) return null;
+
+  const t = useMarketTheme();
+  const colorMap = { accent: t.accent, success: t.success, warning: t.warning, error: t.error };
+  const lineColor = colorMap[color];
+
+  const max = Math.max(...data);
+  const min = Math.min(...data);
+  const range = max - min || 1;
+  const height = 30;
+  const width = 100;
+  const points = data.map((v, i) => ({
+    x: (i / (data.length - 1)) * width,
+    y: height - ((v - min) / range) * height,
+  }));
+
+  const pathData = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+
+  return (
+    <View style={{ width: 100, height: 30, justifyContent: 'center', alignItems: 'center' }}>
+      <svg viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', height: '100%' }}>
+        <polyline points={points.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={lineColor} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+        {/* Fallback for native: just show a colored dot */}
+      </svg>
+    </View>
+  );
+}
+
+/** Urgency action card for top of merchant home */
+export function UrgencyCard({ title, value, action, tone, onPress }: { title: string; value: string | number; action: string; tone: 'warn' | 'bad' | 'good'; onPress: () => void }) {
+  const t = useMarketTheme();
+  const bgColor = tone === 'bad' ? t.error : tone === 'warn' ? t.warning : t.success;
+  const bgColorLight = tone === 'bad' ? '#fee2e2' : tone === 'warn' ? '#fef3c7' : '#dcfce7';
+
+  return (
+    <TouchableOpacity onPress={onPress} style={[styles.urgencyCard, { backgroundColor: bgColorLight, borderColor: bgColor }]} activeOpacity={0.7}>
+      <View style={styles.urgencyContent}>
+        <Typography variant="caption" color={t.textSecondary}>{title}</Typography>
+        <Typography variant="h1" weight="bold" color={bgColor}>{value}</Typography>
+      </View>
+      <View style={[styles.urgencyAction, { backgroundColor: bgColor }]}>
+        <Typography variant="bodySm" weight="bold" color="#fff">{action}</Typography>
+      </View>
+    </TouchableOpacity>
+  );
+}
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   panel: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm },
@@ -97,4 +181,9 @@ const styles = StyleSheet.create({
   input: { borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: 11, fontSize: 15 },
   tabs: { flexDirection: 'row', padding: 3, borderRadius: radius.md, gap: 3 },
   tab: { flex: 1, paddingVertical: 8, paddingHorizontal: 6, borderRadius: radius.sm, alignItems: 'center' },
+  metricCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md, padding: spacing.md, gap: spacing.xs },
+  metricValue: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
+  urgencyCard: { borderWidth: 2, borderRadius: radius.lg, padding: spacing.md, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.md },
+  urgencyContent: { flex: 1, gap: 2 },
+  urgencyAction: { paddingHorizontal: spacing.md, paddingVertical: 8, borderRadius: radius.md, whiteSpace: 'nowrap' },
 });
