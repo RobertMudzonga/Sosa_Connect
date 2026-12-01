@@ -7,12 +7,12 @@ import { SearchBar } from '@/src/components/features/SearchBar';
 import { EmergencyQuickAccess } from '@/src/components/features/EmergencyQuickAccess';
 import { CategoryGrid } from '@/src/components/features/CategoryGrid';
 import { InventoryManager } from '@/src/components/features/InventoryManager';
-import { CommunityHub } from '@/src/components/features/CommunityHub';
 import { ProductCard, Product } from '@/src/components/common/ProductCard';
 import { Typography } from '@/src/components/common/Typography';
 import { useMarketTheme } from '@/src/components/marketplace/useMarketTheme';
 import { spacing, radius } from '@/src/theme/spacing';
 import { useAppStore } from '@/src/store/app-store';
+import { useAuthStore } from '@/src/store/auth-store';
 import { useServices } from '@/src/hooks/useServices';
 import { toProduct } from '@/src/utils/product';
 import { ShopSection } from '@/src/components/marketplace/ShopSection';
@@ -22,6 +22,9 @@ export default function HomeScreen() {
   const t = useMarketTheme();
   const router = useRouter();
   const { mode, setMode } = useAppStore();
+  const role = useAuthStore((s) => s.user?.role);
+  // Seller mode is the food & services provider dashboard; marketplace stores use /merchant
+  const sellerView = mode === 'seller' && role === 'PROVIDER';
   const { data: services, refetch } = useServices();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -42,17 +45,16 @@ export default function HomeScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={t.textSecondary} />}
       >
         <View style={styles.top} />
-        {mode === 'buyer' ? (
+        {!sellerView ? (
           <>
             <SearchBar onPress={openSearch} />
             <ShopSection />
             <CategoryGrid />
             <EmergencyQuickAccess />
-            <CommunityHub />
             {trending.length > 0 && (
               <View style={styles.section}>
                 <View style={styles.sectionHeader}>
-                  <Typography variant="h3" weight="bold">Services near you</Typography>
+                  <Typography variant="h3" weight="bold">Food & services near you</Typography>
                   <TouchableOpacity onPress={() => router.push({ pathname: '/(tabs)/search', params: { mode: 'services' } })}>
                     <Typography variant="bodySm" weight="semibold" color={t.accent}>See all</Typography>
                   </TouchableOpacity>
@@ -66,7 +68,7 @@ export default function HomeScreen() {
         ) : (
           <View style={styles.sellerSection}>
             <View style={[styles.sellerNote, { backgroundColor: t.surface, borderColor: t.border }]}>
-              <Typography variant="bodySm" color={t.textSecondary} style={styles.flex}>You’re in seller mode.</Typography>
+              <Typography variant="bodySm" color={t.textSecondary} style={styles.flex}>Food & services seller dashboard</Typography>
               <TouchableOpacity onPress={() => setMode('buyer')}>
                 <Typography variant="bodySm" weight="semibold" color={t.accent}>Back to shopping</Typography>
               </TouchableOpacity>

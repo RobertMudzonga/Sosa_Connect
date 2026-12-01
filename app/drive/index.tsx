@@ -183,6 +183,11 @@ export default function DriveHome() {
           ))}
         </View>
       )}
+
+      <TouchableOpacity onPress={() => router.push('/driver')} style={[styles.inline, styles.legacyLink]} accessibilityRole="link">
+        <Typography variant="bodySm" color={t.textSecondary}>Food & service deliveries</Typography>
+        <ChevronRight size={14} color={t.textSecondary} />
+      </TouchableOpacity>
     </ScrollView>
   );
 }
@@ -195,6 +200,7 @@ const styles = StyleSheet.create({
   inline: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   tiles: { flexDirection: 'row', gap: spacing.sm },
   walletLink: { marginTop: spacing.xs, alignSelf: 'flex-end' },
+  legacyLink: { alignSelf: 'center', paddingVertical: spacing.md },
   gap: { gap: spacing.sm },
   job: { borderWidth: 1, borderRadius: radius.lg, padding: spacing.md, gap: 6 },
 });

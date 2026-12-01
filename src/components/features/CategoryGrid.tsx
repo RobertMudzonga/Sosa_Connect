@@ -26,7 +26,7 @@ export const CategoryGrid: React.FC = () => {
           <TouchableOpacity
             key={cat.id}
             style={styles.item}
-            onPress={() => router.push({ pathname: '/search', params: { category: cat.id } } as never)}
+            onPress={() => router.push({ pathname: '/search', params: cat.id === 'GOODS' ? { mode: 'products' } : { mode: 'services', category: cat.id } } as never)}
             accessibilityRole="button"
             accessibilityLabel={cat.title}
           >

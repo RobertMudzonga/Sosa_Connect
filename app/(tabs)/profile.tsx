@@ -8,11 +8,18 @@ import { spacing, radius } from '@/src/theme/spacing';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuthStore } from '@/src/store/auth-store';
 import { useAppStore } from '@/src/store/app-store';
-import { Bell, Shield, LogOut, ChevronRight, AlertCircle, ShoppingBag, MapPin, Heart, Settings, Truck, ClipboardList, Smartphone, Siren, Package, Store } from 'lucide-react-native';
+import { Bell, Shield, LogOut, ChevronRight, MapPin, Heart, Settings, Truck, ClipboardList, Smartphone, Siren, Package, Store } from 'lucide-react-native';
+import Constants from 'expo-constants';
+import { api } from '@/src/services/api';
 import { useRouter } from 'expo-router';
 import { unregisterFromPush } from '@/src/services/notifications';
 import { useCartStore } from '@/src/store/cart-store';
 import { useFavouritesStore } from '@/src/store/favourites-store';
+
+const ROLE_BADGE: Record<string, string> = {
+  USER: 'SHOPPER', PROVIDER: 'FOOD & SERVICES', SELLER: 'STORE OWNER', STORE_STAFF: 'STORE STAFF',
+  DRIVER: 'DRIVER', ADMIN: 'ADMIN', WAREHOUSE: 'HUB TEAM', PICKUP_AGENT: 'PICKUP AGENT',
+};
 
 export default function ProfileScreen() {
   const colorScheme = useColorScheme() ?? 'dark';
@@ -23,9 +30,7 @@ export default function ProfileScreen() {
   const clearCart = useCartStore((s) => s.clearCart);
 
   const MENU_ITEMS: { id: string; label: string; icon: any; route: string; requiresAuth?: boolean; right?: React.ReactNode }[] = [
-    { id: 'shop-orders', label: 'Shop Orders', icon: Package, route: '/market/orders', requiresAuth: true },
-    { id: 'merchant', label: 'Sell on Kuwana', icon: Store, route: '/merchant', requiresAuth: true },
-    { id: 'orders', label: 'Food & Service Orders', icon: ShoppingBag, route: '/orders', requiresAuth: true },
+    { id: 'orders', label: 'My orders', icon: Package, route: '/market/orders', requiresAuth: true },
     { id: 'addresses', label: 'Saved Addresses', icon: MapPin, route: '/addresses', requiresAuth: true },
     { id: 'favourites', label: 'Favourites', icon: Heart, route: '/favourites' },
     {
@@ -40,28 +45,26 @@ export default function ProfileScreen() {
     { id: 'security', label: 'Privacy & Security', icon: Shield, route: '/security', requiresAuth: true },
   ];
 
-  if (user?.role === 'PROVIDER') {
-    MENU_ITEMS.unshift({ id: 'seller-orders', label: 'Incoming Orders', icon: ClipboardList, route: '/seller/orders' });
-  }
-  if (user && !['STORE_STAFF', 'ADMIN', 'WAREHOUSE', 'PICKUP_AGENT', 'SELLER', 'PROVIDER'].includes(user.role)) {
-    MENU_ITEMS.unshift({ id: 'drive', label: 'Drive with Kuwana', icon: Truck, route: '/drive' });
-  }
-  if (user?.role === 'STORE_STAFF') {
-    MENU_ITEMS.unshift({ id: 'store-orders', label: 'Store orders', icon: ClipboardList, route: '/merchant/orders' });
-  }
-  if (user?.role === 'DRIVER') {
-    MENU_ITEMS.unshift({ id: 'driver', label: 'My Deliveries', icon: Truck, route: '/driver' });
-  }
-  if (user?.role === 'ADMIN') {
-    MENU_ITEMS.unshift({ id: 'admin', label: 'Admin Dashboard', icon: Settings, route: '/admin' });
-  }
-  if (user && ['ADMIN', 'WAREHOUSE', 'DRIVER', 'PICKUP_AGENT'].includes(user.role)) {
-    MENU_ITEMS.unshift({ id: 'ops', label: user.role === 'ADMIN' ? 'Marketplace Operations' : 'Kuwana Operations', icon: Truck, route: '/ops' });
+  // One clear entry point per role, most important first
+  const role = user?.role;
+  const top: typeof MENU_ITEMS = [];
+  if (role === 'ADMIN') top.push({ id: 'ops', label: 'Admin', icon: Settings, route: '/ops' });
+  if (role === 'WAREHOUSE' || role === 'PICKUP_AGENT') top.push({ id: 'ops', label: 'Kuwana Operations', icon: Truck, route: '/ops' });
+  if (role === 'STORE_STAFF') top.push({ id: 'store-orders', label: 'Store orders', icon: ClipboardList, route: '/merchant/orders' });
+  if (role === 'PROVIDER') top.push({ id: 'seller-orders', label: 'Food & service orders received', icon: ClipboardList, route: '/seller/orders' });
+  if (role === 'DRIVER') top.push({ id: 'drive', label: 'Driver dashboard', icon: Truck, route: '/drive' });
+  if (role === 'SELLER') top.push({ id: 'merchant', label: 'My store', icon: Store, route: '/merchant' });
+  MENU_ITEMS.unshift(...top);
+  // Shoppers: invitations to sell or drive come after their own account items
+  if (!role || role === 'USER') {
+    MENU_ITEMS.push(
+      { id: 'merchant', label: 'Sell on Kuwana', icon: Store, route: '/merchant', requiresAuth: true },
+      { id: 'drive', label: 'Drive with Kuwana', icon: Truck, route: '/drive', requiresAuth: true },
+    );
   }
 
   const goToLogin = () => {
     try {
-      console.log('[goToLogin] Attempting navigation to /(auth)/login');
       router.replace('/(auth)/login');
     } catch (error) {
       console.error('[goToLogin] Navigation error:', error);
@@ -84,6 +87,9 @@ export default function ProfileScreen() {
 
   const handleLogout = async () => {
     await unregisterFromPush();
+    // End the session on the server too, so the saved refresh token can't be reused
+    const { refreshToken } = useAuthStore.getState();
+    if (refreshToken) await api.post('/auth/logout', { refreshToken }).catch(() => undefined);
     clearCart();
     // Favourites live on the server once signed in; don't leave them for the next person on this device
     useFavouritesStore.getState().setItems([]);
@@ -109,7 +115,7 @@ export default function ProfileScreen() {
         <View style={styles.badgeRow}>
           <View style={[styles.roleBadge, { backgroundColor: activeTheme.primary + '20' }]}>
             <Typography variant="caption" weight="bold" color={activeTheme.primary}>
-              {!user ? 'GUEST' : user.role === 'PROVIDER' ? 'SELLER' : user.role}
+              {!user ? 'GUEST' : ROLE_BADGE[user.role] ?? user.role}
             </Typography>
           </View>
         </View>
@@ -126,25 +132,15 @@ export default function ProfileScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
-        <Card variant="flat" style={styles.modeCard}>
-          <View style={styles.modeInfo}>
-            <Typography variant="body" weight="bold">Switch to {mode === 'buyer' ? 'Seller' : 'Buyer'} Mode</Typography>
-            <Typography variant="caption" color={activeTheme.textSecondary}>
-              {mode === 'buyer' ? 'Manage your listings and orders' : 'Discover products and services'}
-            </Typography>
-          </View>
-          <Switch value={mode === 'seller'} onValueChange={toggleMode} />
-        </Card>
-
-        {mode === 'seller' && (
-          <Card variant="outlined" style={styles.alertCard}>
-            <View style={styles.alertHeader}>
-              <AlertCircle size={18} color={palette.warning} />
-              <Typography variant="bodySm" weight="bold" color={palette.warning}>Listing Integrity</Typography>
+        {role === 'PROVIDER' && (
+          <Card variant="flat" style={styles.modeCard}>
+            <View style={styles.modeInfo}>
+              <Typography variant="body" weight="bold">{mode === 'buyer' ? 'Show my seller dashboard' : 'Back to shopping'}</Typography>
+              <Typography variant="caption" color={activeTheme.textSecondary}>
+                {mode === 'buyer' ? 'Your food & service listings and orders on Home' : 'Browse and buy on Home'}
+              </Typography>
             </View>
-            <Typography variant="caption" color={activeTheme.textSecondary} style={{ marginTop: 4 }}>
-              You have 0 strikes. Maintain high-quality listings to keep your verified status.
-            </Typography>
+            <Switch value={mode === 'seller'} onValueChange={toggleMode} />
           </Card>
         )}
 
@@ -176,7 +172,7 @@ export default function ProfileScreen() {
         />
         
         <Typography variant="caption" color={activeTheme.textSecondary} align="center" style={{ marginTop: 24 }}>
-          Kuwana v1.0.0
+          Kuwana v{Constants.expoConfig?.version ?? '1.0.0'}
         </Typography>
       </ScrollView>
     </View>
@@ -222,16 +218,6 @@ const styles = StyleSheet.create({
   },
   modeInfo: {
     flex: 1,
-  },
-  alertCard: {
-    padding: spacing.md,
-    borderColor: palette.warning + '50',
-    marginBottom: spacing.md,
-  },
-  alertHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
   },
   menuSection: {
     marginTop: spacing.md,

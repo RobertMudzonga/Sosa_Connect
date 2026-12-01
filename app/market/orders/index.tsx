@@ -28,7 +28,7 @@ export default function MarketOrdersScreen() {
 
   return (
     <View style={[styles.flex, { backgroundColor: t.background }]}>
-      <Stack.Screen options={{ title: 'Shop orders' }} />
+      <Stack.Screen options={{ title: 'My orders' }} />
       <FlatList
         data={data ?? []}
         keyExtractor={(o) => o.id}
@@ -55,12 +55,18 @@ export default function MarketOrdersScreen() {
             <ChevronRight size={18} color={t.textSecondary} />
           </TouchableOpacity>
         )}
+        ListFooterComponent={
+          <TouchableOpacity onPress={() => router.push('/orders')} style={styles.footerLink} accessibilityRole="link">
+            <Typography variant="bodySm" color={t.textSecondary}>Food & service orders</Typography>
+            <ChevronRight size={16} color={t.textSecondary} />
+          </TouchableOpacity>
+        }
         ListEmptyComponent={
           <View style={styles.empty}>
             {isLoading ? <ActivityIndicator color={t.accent} /> : (
               <>
                 <Package size={40} color={t.textSecondary} />
-                <Typography variant="body" weight="semibold">No shop orders yet</Typography>
+                <Typography variant="body" weight="semibold">No orders yet</Typography>
                 <Button label="Start shopping" variant="outline" onPress={() => router.replace('/(tabs)/search')} />
               </>
             )}
@@ -77,4 +83,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth },
   inline: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   empty: { alignItems: 'center', gap: spacing.md, marginTop: 80 },
+  footerLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, paddingVertical: spacing.lg },
 });

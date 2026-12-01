@@ -91,6 +91,8 @@ export const usePushNotifications = () => {
     const subscription = Notifications.addNotificationResponseReceivedListener((response) => {
       const data = response.notification.request.content.data as { type?: string; orderId?: string };
       if (data?.type === 'EMERGENCY_ALERT') router.push('/admin/alerts');
+      else if (data?.type === 'STORE_ORDER') router.push('/merchant/orders');
+      else if (data?.type === 'DELIVERY_JOB') router.push('/drive');
       else if (data?.type === 'NEW_ORDER') router.push('/seller/orders');
       else if (data?.type === 'NEW_DELIVERY') router.push('/driver');
       else if (data?.type === 'PRODUCT_REQUEST') router.push('/merchant/requests');

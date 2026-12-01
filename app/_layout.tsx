@@ -39,25 +39,14 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
     const inAuthGroup = segments[0] === '(auth)';
     const authenticated = !!token && !!user;
 
-    console.log('[Auth Guard]', {
-      hydrated: _hydrated,
-      authenticated,
-      hasToken: !!token,
-      hasUser: !!user,
-      inAuthGroup,
-      segments,
-    });
-
     if (authenticated && inAuthGroup) {
       // Logged in but still on an auth screen → go to app
-      console.log('[Auth Guard] Logged in → redirect to tabs');
       router.replace('/(tabs)');
       return;
     }
 
     if (!authenticated && !inAuthGroup) {
       // Not logged in and not on an auth screen → go to login
-      console.log('[Auth Guard] Not logged in → redirect to login');
       router.replace('/(auth)/login');
     }
   }, [navigationReady, token, user, _hydrated, segments]);
