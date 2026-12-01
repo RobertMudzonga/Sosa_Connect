@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
-import { PackageOpen, Boxes, Truck, Store, Banknote, Undo2, BarChart3, ShieldCheck, Wallet, SlidersHorizontal, Users, ChevronRight, Tag, BookOpen, FilePlus2, Radar, Scale, Map, MapPinned, Utensils, ShieldAlert } from 'lucide-react-native';
+import { PackageOpen, Boxes, Truck, Store, Banknote, Undo2, BarChart3, ShieldCheck, Wallet, SlidersHorizontal, Users, ChevronRight, Tag, BookOpen, FilePlus2, Radar, Scale, Map, MapPinned, Utensils, ShieldAlert, Star } from 'lucide-react-native';
 import { Typography } from '@/src/components/common/Typography';
 import { useMarketTheme } from '@/src/components/marketplace/useMarketTheme';
 import { useStaffMe, useMarketSettings, StaffRole } from '@/src/hooks/useOps';
@@ -23,13 +23,15 @@ const TOOLS: Tool[] = [
   { route: '/ops/cod', label: 'Cash-up', hint: 'Count drivers’ cash-on-delivery takings', icon: Banknote, roles: ['WAREHOUSE', 'ADMIN'], hub: true },
   { route: '/ops/returns', label: 'Returns', hint: 'Receive and inspect returned items', icon: Undo2, roles: ['WAREHOUSE', 'ADMIN'] },
   { route: '/ops/catalog', label: 'Catalog', hint: 'Add and edit products, photos, specs and categories', icon: BookOpen, roles: ['ADMIN'] },
+  { route: '/ops/reviews', label: 'Reviews', hint: 'Product, store and driver reviews; hide abusive ones', icon: Star, roles: ['ADMIN'] },
   { route: '/ops/requests', label: 'Product requests', hint: 'Sellers asking for products to be added', icon: FilePlus2, roles: ['ADMIN'] },
   { route: '/ops/sellers', label: 'Store verification', hint: 'ID, payout accounts and branch pins; payout holds', icon: ShieldCheck, roles: ['ADMIN'] },
   { route: '/ops/drivers', label: 'Drivers', hint: 'Applications, parcel limits, cash float top-ups and withdrawals', icon: Truck, roles: ['ADMIN'] },
   { route: '/ops/locations', label: 'Towns, suburbs & zones', hint: 'Where Kuwana delivers and the zone price matrix', icon: Map, roles: ['ADMIN'] },
   { route: '/ops/pickup-points', label: 'Pickup points', hint: 'Partner counters, daily capacity and agent fees', icon: MapPinned, roles: ['ADMIN'] },
   { route: '/ops/fees', label: 'Distance fees', hint: 'Fallback buyer fee and driver pay by vehicle and distance', icon: SlidersHorizontal, roles: ['ADMIN'] },
-  { route: '/ops/payouts', label: 'Seller payouts', hint: 'Approve and record bank transfers', icon: Wallet, roles: ['ADMIN'] },
+  { route: '/ops/payout-queue', label: 'Payout queue', hint: 'Stores, drivers and buyer withdrawals in one list; CSV for bulk payment', icon: Wallet, roles: ['ADMIN'] },
+  { route: '/ops/payouts', label: 'Seller payouts', hint: 'Approve store payout requests and see their history', icon: Wallet, roles: ['ADMIN'] },
   { route: '/ops/settings', label: 'Rates & rules', hint: 'ZiG rate, delivery fees, COD limits, commissions', icon: SlidersHorizontal, roles: ['ADMIN'] },
   { route: '/ops/staff', label: 'Staff', hint: 'Hub staff, drivers and pickup agents', icon: Users, roles: ['ADMIN'] },
   { route: '/merchant', label: 'Kuwana Retail stock', hint: 'Our own offers, via the seller portal', icon: Tag, roles: ['ADMIN'] },

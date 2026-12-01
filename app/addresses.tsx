@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { MapPin, Trash2, Plus } from 'lucide-react-native';
+import { MapPin, Trash2, Plus, Pencil } from 'lucide-react-native';
 import { Typography } from '@/src/components/common/Typography';
 import { Button } from '@/src/components/common/Button';
 import { Card } from '@/src/components/common/Card';
@@ -18,6 +18,7 @@ export default function AddressesScreen() {
   const { data: addresses, isLoading } = useAddresses();
   const deleteAddress = useDeleteAddress();
   const [adding, setAdding] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const handleDelete = async (address: Address) => {
     const confirmed = await confirmAction('Delete address?', `Remove "${address.label}" from your saved addresses?`, 'Delete', true);
@@ -32,7 +33,11 @@ export default function AddressesScreen() {
   return (
     <ScrollView style={{ backgroundColor: activeTheme.background }} contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
       {isLoading && <ActivityIndicator color={activeTheme.primary} />}
-      {(addresses ?? []).map((a) => (
+      {(addresses ?? []).map((a) => (editingId === a.id ? (
+        <Card key={a.id} variant="outlined" style={{ marginBottom: spacing.sm }}>
+          <AddressForm address={a} onSaved={() => setEditingId(null)} onCancel={() => setEditingId(null)} />
+        </Card>
+      ) : (
         <Card key={a.id} variant="flat" style={styles.card}>
           <MapPin size={20} color={activeTheme.primary} />
           <View style={{ flex: 1 }}>
@@ -40,11 +45,14 @@ export default function AddressesScreen() {
             <Typography variant="bodySm" color={activeTheme.textSecondary}>{formatAddress(a)}</Typography>
             {!!a.instructions && <Typography variant="caption" color={activeTheme.textSecondary}>{a.instructions}</Typography>}
           </View>
-          <TouchableOpacity onPress={() => handleDelete(a)} accessibilityLabel={`Delete ${a.label}`}>
+          <TouchableOpacity onPress={() => { setAdding(false); setEditingId(a.id); }} accessibilityLabel={`Edit ${a.label}`} hitSlop={8}>
+            <Pencil size={18} color={activeTheme.textSecondary} />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => handleDelete(a)} accessibilityLabel={`Delete ${a.label}`} hitSlop={8}>
             <Trash2 size={18} color={activeTheme.error} />
           </TouchableOpacity>
         </Card>
-      ))}
+      )))}
       {!isLoading && !addresses?.length && !adding && (
         <Typography variant="body" color={activeTheme.textSecondary} align="center" style={{ marginVertical: spacing.lg }}>
           No saved addresses yet.

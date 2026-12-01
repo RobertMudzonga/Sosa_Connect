@@ -15,6 +15,7 @@ import { useMarketCartStore } from '@/src/store/market-cart-store';
 import * as Haptics from 'expo-haptics';
 import { formatPrice, getErrorMessage } from '@/src/utils/format';
 import { ProductReviewsSection } from '@/src/components/marketplace/ProductReviewsSection';
+import { SaveProductButton } from '@/src/components/marketplace/SaveProductButton';
 import { radius, spacing } from '@/src/theme/spacing';
 
 const MAX_IMAGE_WIDTH = 520;
@@ -23,11 +24,18 @@ const OTHER_STORES_PREVIEW = 2;
 
 function SellerLine({ offer }: { offer: CatalogOffer }) {
   const t = useMarketTheme();
+  const router = useRouter();
   return (
     <View style={styles.inline}>
       <Store size={14} color={t.textSecondary} />
       <Typography variant="bodySm" color={t.textSecondary}>Sold by </Typography>
-      <Typography variant="bodySm" weight="semibold">{offer.seller.name}</Typography>
+      <Typography
+        variant="bodySm" weight="semibold" color={t.accent}
+        onPress={() => router.push({ pathname: '/shop/[slug]', params: { slug: offer.seller.slug } })}
+        accessibilityRole="link"
+      >
+        {offer.seller.name}
+      </Typography>
       {offer.seller.ratingCount > 0 && (
         // Kept in one row so the star never wraps away from its number
         <View style={[styles.inline, styles.noWrap, { marginLeft: 4 }]}>
@@ -188,7 +196,10 @@ export default function CatalogProductScreen() {
 
         <View style={styles.section}>
           {product.brand && <Typography variant="bodySm" color={t.accent} weight="semibold">{product.brand.name}</Typography>}
-          <Typography variant="h3" weight="bold">{product.title}</Typography>
+          <View style={styles.titleRow}>
+            <Typography variant="h3" weight="bold" style={styles.flex}>{product.title}</Typography>
+            <SaveProductButton productId={product.id} />
+          </View>
           {product.ratingCount > 0 && (
             <View style={styles.inline}>
               {[1, 2, 3, 4, 5].map((n) => (
@@ -353,6 +364,7 @@ const styles = StyleSheet.create({
   dots: { flexDirection: 'row', gap: 6, paddingVertical: spacing.sm },
   dot: { width: 7, height: 7, borderRadius: 4 },
   section: { paddingHorizontal: spacing.lg, marginTop: spacing.md, gap: 4 },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   controls: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm },
   card: { marginHorizontal: spacing.lg, marginTop: spacing.md, padding: spacing.md, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, gap: spacing.sm },
   cta: { marginTop: spacing.xs },

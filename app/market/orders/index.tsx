@@ -56,10 +56,16 @@ export default function MarketOrdersScreen() {
           </TouchableOpacity>
         )}
         ListFooterComponent={
-          <TouchableOpacity onPress={() => router.push('/orders')} style={styles.footerLink} accessibilityRole="link">
-            <Typography variant="bodySm" color={t.textSecondary}>Food & service orders</Typography>
-            <ChevronRight size={16} color={t.textSecondary} />
-          </TouchableOpacity>
+          <View>
+            <TouchableOpacity onPress={() => router.push('/market/returns')} style={styles.footerLink} accessibilityRole="link">
+              <Typography variant="bodySm" color={t.textSecondary}>My returns</Typography>
+              <ChevronRight size={16} color={t.textSecondary} />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push('/orders')} style={styles.footerLink} accessibilityRole="link">
+              <Typography variant="bodySm" color={t.textSecondary}>Food & service orders</Typography>
+              <ChevronRight size={16} color={t.textSecondary} />
+            </TouchableOpacity>
+          </View>
         }
         ListEmptyComponent={
           <View style={styles.empty}>

@@ -41,6 +41,18 @@ export const useCreateAddress = () => {
   });
 };
 
+/** PATCH an address; null clears an optional field */
+export const useUpdateAddress = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...dto }: { id: string } & Partial<Record<keyof AddressInput, unknown>>) => {
+      const { data } = await api.patch(`/addresses/${id}`, dto);
+      return data.data as Address;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['addresses'] }),
+  });
+};
+
 export const useDeleteAddress = () => {
   const queryClient = useQueryClient();
   return useMutation({

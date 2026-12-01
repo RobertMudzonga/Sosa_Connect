@@ -15,8 +15,8 @@ import { spacing } from '@/src/theme/spacing';
 const TONE = { high: 'bad', medium: 'warn', low: 'info' } as const;
 /** Where to act on each check */
 const GO: Partial<Record<string, { label: string; route: string }>> = {
-  'payouts-waiting': { label: 'Open seller payouts', route: '/ops/payouts' },
-  'withdrawals-waiting': { label: 'Open drivers', route: '/ops/drivers' },
+  'payouts-waiting': { label: 'Open the payout queue', route: '/ops/payout-queue' },
+  'withdrawals-waiting': { label: 'Open the payout queue', route: '/ops/payout-queue' },
 };
 
 function RefundPaid({ id }: { id: string }) {

@@ -105,6 +105,9 @@ function RootLayout() {
             <Stack.Screen name="market/orders/[id]" options={{ title: 'Order' }} />
             <Stack.Screen name="market/review/[id]" options={{ title: 'Rate your order' }} />
             <Stack.Screen name="edit-profile" options={{ title: 'Edit profile' }} />
+            <Stack.Screen name="wallet" options={{ title: 'Wallet' }} />
+            <Stack.Screen name="market/returns" options={{ title: 'My returns' }} />
+            <Stack.Screen name="shop/[slug]" options={{ title: 'Store' }} />
             <Stack.Screen name="merchant" options={{ headerShown: false }} />
             <Stack.Screen name="ops" options={{ headerShown: false }} />
             <Stack.Screen name="drive" options={{ headerShown: false }} />

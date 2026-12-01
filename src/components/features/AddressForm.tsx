@@ -7,7 +7,7 @@ import { TextField, Chip } from '../common/TextField';
 import { theme } from '../../theme/colors';
 import { spacing } from '../../theme/spacing';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { useCreateAddress, Address } from '../../hooks/useAddresses';
+import { useCreateAddress, useUpdateAddress, Address } from '../../hooks/useAddresses';
 import { useCities } from '../../hooks/useCatalog';
 import { OptionPicker } from '../common/OptionPicker';
 import { CoordinateField } from '../map/CoordinateField';
@@ -19,22 +19,26 @@ const LABELS = ['Home', 'Work', 'Other'];
 interface AddressFormProps {
   onSaved?: (address: Address) => void;
   onCancel?: () => void;
+  /** Edit this address instead of adding a new one */
+  address?: Address;
 }
 
-export const AddressForm: React.FC<AddressFormProps> = ({ onSaved, onCancel }) => {
+export const AddressForm: React.FC<AddressFormProps> = ({ onSaved, onCancel, address }) => {
   const colorScheme = useColorScheme() ?? 'dark';
   const activeTheme = theme[colorScheme];
   const createAddress = useCreateAddress();
+  const updateAddress = useUpdateAddress();
+  const saving = createAddress.isPending || updateAddress.isPending;
 
-  const [label, setLabel] = useState('Home');
-  const [line1, setLine1] = useState('');
-  const [line2, setLine2] = useState('');
+  const [label, setLabel] = useState(address?.label ?? 'Home');
+  const [line1, setLine1] = useState(address?.line1 ?? '');
+  const [line2, setLine2] = useState(address?.line2 ?? '');
   const { data: cities } = useCities();
-  const [cityId, setCityId] = useState<string | null>(null);
-  const [suburb, setSuburb] = useState<string | null>(null);
-  const [landmark, setLandmark] = useState('');
-  const [instructions, setInstructions] = useState('');
-  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [cityId, setCityId] = useState<string | null>(address?.cityId ?? null);
+  const [suburb, setSuburb] = useState<string | null>(address?.suburb ?? null);
+  const [landmark, setLandmark] = useState(address?.landmark ?? '');
+  const [instructions, setInstructions] = useState(address?.instructions ?? '');
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(address?.lat != null && address?.lng != null ? { lat: address.lat, lng: address.lng } : null);
   const [locating, setLocating] = useState(false);
 
   const useCurrentLocation = async () => {
@@ -69,6 +73,23 @@ export const AddressForm: React.FC<AddressFormProps> = ({ onSaved, onCancel }) =
       return;
     }
     try {
+      if (address) {
+        // Cleared fields are sent as null so the server removes them
+        const saved = await updateAddress.mutateAsync({
+          id: address.id,
+          label,
+          line1: line1.trim(),
+          line2: line2.trim() || null,
+          cityId,
+          suburb: suburb || null,
+          landmark: landmark.trim() || null,
+          instructions: instructions.trim() || null,
+          lat: coords?.lat ?? null,
+          lng: coords?.lng ?? null,
+        });
+        onSaved?.(saved);
+        return;
+      }
       const saved = await createAddress.mutateAsync({
         label,
         line1: line1.trim(),
@@ -147,7 +168,7 @@ export const AddressForm: React.FC<AddressFormProps> = ({ onSaved, onCancel }) =
       />
       <View style={styles.actions}>
         {onCancel && <Button label="Cancel" variant="ghost" onPress={onCancel} style={{ flex: 1 }} />}
-        <Button label="Save address" variant="primary" loading={createAddress.isPending} onPress={handleSave} style={{ flex: 1 }} />
+        <Button label={address ? 'Save changes' : 'Save address'} variant="primary" loading={saving} onPress={handleSave} style={{ flex: 1 }} />
       </View>
     </View>
   );

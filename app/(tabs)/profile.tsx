@@ -8,7 +8,7 @@ import { spacing, radius } from '@/src/theme/spacing';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAuthStore } from '@/src/store/auth-store';
 import { useAppStore } from '@/src/store/app-store';
-import { Bell, Shield, LogOut, ChevronRight, MapPin, Heart, Settings, Truck, ClipboardList, Smartphone, Siren, Package, Store } from 'lucide-react-native';
+import { Bell, Shield, LogOut, ChevronRight, MapPin, Heart, Settings, Truck, ClipboardList, Smartphone, Siren, Package, Store, Wallet } from 'lucide-react-native';
 import Constants from 'expo-constants';
 import { Image } from 'expo-image';
 import { api } from '@/src/services/api';
@@ -34,6 +34,7 @@ export default function ProfileScreen() {
 
   const MENU_ITEMS: { id: string; label: string; icon: any; route: string; requiresAuth?: boolean; right?: React.ReactNode }[] = [
     { id: 'orders', label: 'My orders', icon: Package, route: '/market/orders', requiresAuth: true },
+    { id: 'wallet', label: 'Wallet', icon: Wallet, route: '/wallet', requiresAuth: true },
     { id: 'addresses', label: 'Saved Addresses', icon: MapPin, route: '/addresses', requiresAuth: true },
     { id: 'favourites', label: 'Favourites', icon: Heart, route: '/favourites' },
     {
