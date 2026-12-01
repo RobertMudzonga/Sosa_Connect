@@ -10,7 +10,9 @@ import { useAuthStore } from '@/src/store/auth-store';
 import { useAppStore } from '@/src/store/app-store';
 import { Bell, Shield, LogOut, ChevronRight, MapPin, Heart, Settings, Truck, ClipboardList, Smartphone, Siren, Package, Store } from 'lucide-react-native';
 import Constants from 'expo-constants';
+import { Image } from 'expo-image';
 import { api } from '@/src/services/api';
+import { useUnreadCount } from '@/src/hooks/useInbox';
 import { useRouter } from 'expo-router';
 import { unregisterFromPush } from '@/src/services/notifications';
 import { useCartStore } from '@/src/store/cart-store';
@@ -28,6 +30,7 @@ export default function ProfileScreen() {
   const { user, clearAuth } = useAuthStore();
   const { mode, toggleMode, notificationsEnabled } = useAppStore();
   const clearCart = useCartStore((s) => s.clearCart);
+  const { data: unread = 0 } = useUnreadCount();
 
   const MENU_ITEMS: { id: string; label: string; icon: any; route: string; requiresAuth?: boolean; right?: React.ReactNode }[] = [
     { id: 'orders', label: 'My orders', icon: Package, route: '/market/orders', requiresAuth: true },
@@ -40,7 +43,8 @@ export default function ProfileScreen() {
     { id: 'emergency', label: 'Emergency Contacts', icon: Siren, route: '/emergency-contacts' },
     {
       id: 'notifications', label: 'Notifications', icon: Bell, route: '/notifications', requiresAuth: true,
-      right: <Typography variant="caption" color={activeTheme.textSecondary}>{notificationsEnabled ? 'On' : 'Off'}</Typography>,
+      right: unread ? <Typography variant="caption" weight="bold" color={activeTheme.primary}>{unread} new</Typography>
+        : <Typography variant="caption" color={activeTheme.textSecondary}>{notificationsEnabled ? 'On' : 'Off'}</Typography>,
     },
     { id: 'security', label: 'Privacy & Security', icon: Shield, route: '/security', requiresAuth: true },
   ];
@@ -100,17 +104,28 @@ export default function ProfileScreen() {
   return (
     <View style={[styles.container, { backgroundColor: activeTheme.background }]}>
       <View style={styles.header}>
-        <View style={[styles.avatarBox, { backgroundColor: activeTheme.surfaceVariant }]}>
-          <Typography variant="h1" weight="bold" color={activeTheme.primary}>
-            {user?.fullName?.charAt(0) || '?'}
-          </Typography>
-        </View>
+        <TouchableOpacity
+          disabled={!user}
+          onPress={() => router.push('/edit-profile')}
+          style={[styles.avatarBox, { backgroundColor: activeTheme.surfaceVariant }]}
+          accessibilityRole="button"
+          accessibilityLabel="Edit profile"
+        >
+          {user?.avatarUrl
+            ? <Image source={{ uri: user.avatarUrl }} style={styles.avatarImg} contentFit="cover" />
+            : <Typography variant="h1" weight="bold" color={activeTheme.primary}>{user?.fullName?.charAt(0) || '?'}</Typography>}
+        </TouchableOpacity>
         <Typography variant="h2" weight="bold" style={{ marginTop: spacing.md }}>
           {user?.fullName || 'Guest User'}
         </Typography>
         <Typography variant="bodySm" color={activeTheme.textSecondary}>
           {user?.email || 'Sign in to access your profile'}
         </Typography>
+        {user && (
+          <TouchableOpacity onPress={() => router.push('/edit-profile')} accessibilityRole="button">
+            <Typography variant="bodySm" weight="semibold" color={activeTheme.primary} style={{ marginTop: 4 }}>Edit profile</Typography>
+          </TouchableOpacity>
+        )}
         
         <View style={styles.badgeRow}>
           <View style={[styles.roleBadge, { backgroundColor: activeTheme.primary + '20' }]}>
@@ -188,6 +203,7 @@ const styles = StyleSheet.create({
     paddingTop: 80,
     paddingBottom: 24,
   },
+  avatarImg: { width: 100, height: 100, borderRadius: 50 },
   avatarBox: {
     width: 100,
     height: 100,

@@ -4,6 +4,7 @@ import { Typography } from '../common/Typography';
 import { CityPicker } from '../marketplace/CityPicker';
 import { CurrencyToggle } from '../marketplace/CurrencyToggle';
 import { useMarketTheme } from '../marketplace/useMarketTheme';
+import { InboxBell } from './InboxBell';
 import { spacing, radius } from '../../theme/spacing';
 
 /**
@@ -21,7 +22,10 @@ export const Header: React.FC = () => {
           </View>
           <Typography variant="body" weight="bold" style={styles.wordmark}>KUWANA</Typography>
         </View>
-        <CurrencyToggle showRate />
+        <View style={styles.actions}>
+          <CurrencyToggle showRate />
+          <InboxBell />
+        </View>
       </View>
       <CityPicker />
     </View>
@@ -41,4 +45,5 @@ const styles = StyleSheet.create({
   logo: { width: 30, height: 30, borderRadius: radius.sm, justifyContent: 'center', alignItems: 'center' },
   logoText: { color: '#FFFFFF' },
   wordmark: { letterSpacing: 1.5 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 });

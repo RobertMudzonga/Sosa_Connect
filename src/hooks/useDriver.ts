@@ -25,6 +25,7 @@ export interface DriverProfile {
   isOnline: boolean;
   location: { lat: number; lng: number; updatedAt: string } | null;
   ratingAvg: number;
+  ratingCount: number;
   completedJobs: number;
   wallet: { availableFloatUsd: number; lockedFloatUsd: number; withdrawableEarningsUsd: number };
   createdAt: string;

@@ -3,7 +3,8 @@ import { View, StyleSheet, ScrollView, TextInput, ActivityIndicator, TouchableOp
 import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { CheckCircle2, Clock, XCircle, MessageSquareText, PackageCheck, Truck, MapPin, Store } from 'lucide-react-native';
+import { CheckCircle2, Clock, XCircle, MessageSquareText, PackageCheck, Truck, MapPin, Store, Star } from 'lucide-react-native';
+import { useOrderReviews } from '@/src/hooks/useReviews';
 import { Typography } from '@/src/components/common/Typography';
 import { Button } from '@/src/components/common/Button';
 import { useMarketTheme } from '@/src/components/marketplace/useMarketTheme';
@@ -196,6 +197,29 @@ function PaymentPanel({ order }: { order: MarketOrder }) {
   );
 }
 
+/** "Rate your order" once a parcel is delivered and not yet rated */
+function RatePrompt({ orderId }: { orderId: string }) {
+  const t = useMarketTheme();
+  const router = useRouter();
+  const { data } = useOrderReviews(orderId);
+  const open = data?.filter((p) => p.canReview).length ?? 0;
+  if (!open) return null;
+  return (
+    <TouchableOpacity
+      onPress={() => router.push({ pathname: '/market/review/[id]', params: { id: orderId } })}
+      style={[styles.card, styles.inline, { backgroundColor: t.surface, borderColor: t.border }]}
+      accessibilityRole="button"
+    >
+      <Star size={20} color={t.star} fill={t.star} />
+      <View style={styles.flex}>
+        <Typography variant="bodySm" weight="bold">How did we do?</Typography>
+        <Typography variant="caption" color={t.textSecondary}>Rate the store{data?.some((p) => p.canReview && p.driver) ? ', your driver' : ''} and what you bought.</Typography>
+      </View>
+      <Typography variant="bodySm" weight="semibold" color={t.accent}>Rate</Typography>
+    </TouchableOpacity>
+  );
+}
+
 export default function MarketOrderScreen() {
   const t = useMarketTheme();
   const router = useRouter();
@@ -238,6 +262,7 @@ export default function MarketOrderScreen() {
       <Stack.Screen options={{ title: `Order ${order.reference}` }} />
       <ScrollView contentContainerStyle={styles.scroll}>
         <StatusBanner order={order} />
+        <RatePrompt orderId={order.id} />
         {order.status === 'AWAITING_COD_OTP' && <CodPanel order={order} />}
         {(order.status === 'PENDING_PAYMENT' || order.status === 'AWAITING_DEPOSIT') && <PaymentPanel order={order} />}
 

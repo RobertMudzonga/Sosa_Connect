@@ -14,6 +14,7 @@ import { locationLabel, useBuyerLocation, useMarketStore } from '@/src/store/mar
 import { useMarketCartStore } from '@/src/store/market-cart-store';
 import * as Haptics from 'expo-haptics';
 import { formatPrice, getErrorMessage } from '@/src/utils/format';
+import { ProductReviewsSection } from '@/src/components/marketplace/ProductReviewsSection';
 import { radius, spacing } from '@/src/theme/spacing';
 
 const MAX_IMAGE_WIDTH = 520;
@@ -329,6 +330,8 @@ export default function CatalogProductScreen() {
             <Typography variant="bodySm" color={t.textSecondary}>{product.description}</Typography>
           </View>
         )}
+
+        <ProductReviewsSection productId={product.id} />
 
         <Typography variant="caption" color={t.textSecondary} style={styles.sku}>SKU {product.sku}</Typography>
       </ScrollView>

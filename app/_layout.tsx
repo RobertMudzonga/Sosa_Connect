@@ -9,11 +9,12 @@ import { Stack, useNavigationContainerRef, useRouter, useSegments } from 'expo-r
 import { useEffect, useState } from 'react';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { theme } from '@/src/theme/colors';
-import { usePushNotifications } from '@/src/services/notifications';
+import { usePushNotifications, queryClientRef } from '@/src/services/notifications';
 import { useFavouritesSync } from '@/src/store/favourites-store';
 import { withCrashReporting } from '@/src/services/sentry';
 
 const queryClient = new QueryClient();
+queryClientRef.current = queryClient;
 
 function AuthGuard({ children }: { children: React.ReactNode }) {
   const { token, user, _hydrated } = useAuthStore();
@@ -100,8 +101,10 @@ function RootLayout() {
             <Stack.Screen name="provider/[id]" options={{ title: '' }} />
             <Stack.Screen name="catalog/[slug]" options={{ title: '' }} />
             <Stack.Screen name="market/checkout" options={{ title: 'Checkout' }} />
-            <Stack.Screen name="market/orders/index" options={{ title: 'Shop orders' }} />
+            <Stack.Screen name="market/orders/index" options={{ title: 'My orders' }} />
             <Stack.Screen name="market/orders/[id]" options={{ title: 'Order' }} />
+            <Stack.Screen name="market/review/[id]" options={{ title: 'Rate your order' }} />
+            <Stack.Screen name="edit-profile" options={{ title: 'Edit profile' }} />
             <Stack.Screen name="merchant" options={{ headerShown: false }} />
             <Stack.Screen name="ops" options={{ headerShown: false }} />
             <Stack.Screen name="drive" options={{ headerShown: false }} />

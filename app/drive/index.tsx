@@ -144,7 +144,7 @@ export default function DriveHome() {
           <View style={styles.flex}>
             <Typography variant="h3" weight="bold">{online ? 'You’re online' : 'You’re offline'}</Typography>
             <Typography variant="caption" color={t.textSecondary}>
-              {online ? 'Nearby stores can send you jobs.' : 'Go online to see jobs near you.'} · {me.completedJobs} deliveries
+              {online ? 'Nearby stores can send you jobs.' : 'Go online to see jobs near you.'} · {me.completedJobs} deliveries{me.ratingCount ? ` · ${me.ratingAvg.toFixed(1)}★ from ${me.ratingCount} rating${me.ratingCount === 1 ? '' : 's'}` : ''}
             </Typography>
           </View>
           <Switch value={online} onValueChange={toggle} disabled={status.isPending} />
