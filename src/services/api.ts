@@ -15,7 +15,8 @@ const getBaseUrl = () => {
     return 'http://localhost:3000/api/v1';
   }
 
-  return 'https://api.sosaconnect.zw/api/v1';
+  // Release builds always set API_URL through their eas.json profile; this is a last resort
+  return 'https://kuwana-api.onrender.com/api/v1';
 };
 
 const BASE_URL = getBaseUrl();

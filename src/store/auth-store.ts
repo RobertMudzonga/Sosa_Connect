@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { secureAuthStorage } from './secure-auth-storage';
 
 export interface UserProfile {
   id: string;
@@ -40,7 +40,9 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: 'kuwana-auth-storage',
-      storage: createJSONStorage(() => AsyncStorage),
+      // Tokens in the phone's secure storage, the profile in AsyncStorage
+      storage: createJSONStorage(() => secureAuthStorage),
+      partialize: ({ token, refreshToken, user }) => ({ token, refreshToken, user }),
       // Fired once AsyncStorage/localStorage has been read and state is merged in
       onRehydrateStorage: () => (state) => {
         state?._setHydrated();

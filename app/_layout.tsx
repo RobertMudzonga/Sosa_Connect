@@ -11,6 +11,7 @@ import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { theme } from '@/src/theme/colors';
 import { usePushNotifications } from '@/src/services/notifications';
 import { useFavouritesSync } from '@/src/store/favourites-store';
+import { withCrashReporting } from '@/src/services/sentry';
 
 const queryClient = new QueryClient();
 
@@ -74,7 +75,7 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function RootLayout() {
+function RootLayout() {
   const colorScheme = useColorScheme();
   const activeTheme = theme[colorScheme ?? 'dark'];
 
@@ -111,6 +112,7 @@ export default function RootLayout() {
             <Stack.Screen name="favourites" options={{ title: 'Favourites' }} />
             <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
             <Stack.Screen name="security" options={{ title: 'Privacy & Security' }} />
+            <Stack.Screen name="delete-account" options={{ title: 'Delete account' }} />
             <Stack.Screen name="driver" options={{ title: 'Deliveries' }} />
             <Stack.Screen name="verify-phone" options={{ title: 'Verify Phone' }} />
             <Stack.Screen name="emergency-contacts" options={{ title: 'Emergency Contacts' }} />
@@ -121,3 +123,5 @@ export default function RootLayout() {
     </QueryClientProvider>
   );
 }
+
+export default withCrashReporting(RootLayout);

@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { StyleSheet, ScrollView } from 'react-native';
+import { StyleSheet, ScrollView, TouchableOpacity, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { ChevronRight, ExternalLink, FileText, Shield, Trash2 } from 'lucide-react-native';
+import { LEGAL, openWebPage } from '@/src/utils/legal';
 import { Typography } from '@/src/components/common/Typography';
 import { Button } from '@/src/components/common/Button';
 import { TextField } from '@/src/components/common/TextField';
@@ -18,6 +21,17 @@ export default function SecurityScreen() {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [saving, setSaving] = useState(false);
+  const router = useRouter();
+
+  const Row = ({ icon: Icon, label, onPress, danger, external }: { icon: typeof Shield; label: string; onPress: () => void; danger?: boolean; external?: boolean }) => (
+    <TouchableOpacity onPress={onPress} style={[styles.row, { borderBottomColor: activeTheme.border }]} accessibilityRole="button">
+      <View style={styles.rowLeft}>
+        <Icon size={20} color={danger ? activeTheme.error : activeTheme.textSecondary} />
+        <Typography variant="body" color={danger ? activeTheme.error : undefined}>{label}</Typography>
+      </View>
+      {external ? <ExternalLink size={18} color={activeTheme.textSecondary} /> : <ChevronRight size={20} color={activeTheme.border} />}
+    </TouchableOpacity>
+  );
 
   const handleChange = async () => {
     const passwordProblem = getPasswordProblem(newPassword);
@@ -50,10 +64,18 @@ export default function SecurityScreen() {
       <TextField label="New password" secureTextEntry value={newPassword} onChangeText={setNewPassword} hint={PASSWORD_HINT} />
       <TextField label="Confirm new password" secureTextEntry value={confirmPassword} onChangeText={setConfirmPassword} />
       <Button label="Update password" variant="primary" loading={saving} disabled={!currentPassword || !newPassword} onPress={handleChange} />
+
+      <Typography variant="h3" weight="bold" style={styles.section}>Your data</Typography>
+      <Row icon={Shield} label="Privacy Policy" external onPress={() => openWebPage(LEGAL.privacy)} />
+      <Row icon={FileText} label="Terms of Use" external onPress={() => openWebPage(LEGAL.terms)} />
+      <Row icon={Trash2} label="Delete account" danger onPress={() => router.push('/delete-account')} />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: { padding: spacing.lg },
+  scroll: { padding: spacing.lg, paddingBottom: spacing.xxl },
+  section: { marginTop: spacing.xl, marginBottom: spacing.xs },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth },
+  rowLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
 });

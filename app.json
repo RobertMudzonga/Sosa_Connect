@@ -11,8 +11,7 @@
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "Kuwana needs your location to deliver your orders, show nearby sellers and provide emergency help.",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "Kuwana needs your location to deliver your orders, show nearby sellers and provide emergency help."
+        "NSLocationWhenInUseUsageDescription": "Kuwana uses your location while you use the app to show stores that deliver to you, work out delivery fees, offer drivers nearby jobs and send your position with an SOS alert."
       },
       "bundleIdentifier": "com.robert263.kuwana"
     },
@@ -68,7 +67,8 @@
           "cameraPermission": "Kuwana uses the camera to photograph products and confirm deliveries."
         }
       ],
-      "@maplibre/maplibre-react-native"
+      "@maplibre/maplibre-react-native",
+      "@sentry/react-native/expo"
     ],
     "experiments": {
       "typedRoutes": true,

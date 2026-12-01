@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Pressable } from 'react-native';
+import { Check } from 'lucide-react-native';
+import { LEGAL, openWebPage } from '@/src/utils/legal';
 import { useRouter } from 'expo-router';
 import { Typography } from '@/src/components/common/Typography';
 import { Button } from '@/src/components/common/Button';
@@ -25,6 +27,7 @@ export default function RegisterScreen() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [agreed, setAgreed] = useState(false);
 
   const handleRegister = async () => {
     if (!fullName.trim() || !email.trim() || !password) {
@@ -44,6 +47,10 @@ export default function RegisterScreen() {
       notify('Passwords do not match', 'Please re-enter your password.');
       return;
     }
+    if (!agreed) {
+      notify('Please accept the terms', 'Tick the box to agree to the Terms of Use and Privacy Policy.');
+      return;
+    }
 
     setLoading(true);
     try {
@@ -52,6 +59,7 @@ export default function RegisterScreen() {
         email: email.trim().toLowerCase(),
         phone: phone.replace(/[\s-]/g, '') || undefined,
         password,
+        acceptedTerms: true,
       });
       setAuth(data.data.accessToken, data.data.refreshToken, data.data.user);
       router.replace('/(tabs)');
@@ -80,6 +88,24 @@ export default function RegisterScreen() {
         <TextField label="Password" value={password} onChangeText={setPassword} secureTextEntry hint={PASSWORD_HINT} />
         <TextField label="Confirm password" value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry />
 
+        <Pressable
+          onPress={() => setAgreed((v) => !v)}
+          style={styles.consent}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: agreed }}
+          accessibilityLabel="I agree to the Terms of Use and Privacy Policy"
+        >
+          <View style={[styles.box, { borderColor: agreed ? activeTheme.primary : activeTheme.border, backgroundColor: agreed ? activeTheme.primary : 'transparent' }]}>
+            {agreed && <Check size={14} color="#fff" strokeWidth={3} />}
+          </View>
+          <Typography variant="bodySm" color={activeTheme.textSecondary} style={styles.flex}>
+            I’m 18 or older and agree to the{' '}
+            <Typography variant="bodySm" weight="semibold" color={activeTheme.primary} onPress={() => openWebPage(LEGAL.terms)}>Terms of Use</Typography>
+            {' '}and{' '}
+            <Typography variant="bodySm" weight="semibold" color={activeTheme.primary} onPress={() => openWebPage(LEGAL.privacy)}>Privacy Policy</Typography>.
+          </Typography>
+        </Pressable>
+
         <Button label="Create account" variant="primary" size="lg" loading={loading} onPress={handleRegister} />
 
         <View style={styles.footer}>
@@ -98,4 +124,7 @@ const styles = StyleSheet.create({
   scroll: { padding: spacing.xl, paddingTop: 80, flexGrow: 1 },
   subtitle: { marginTop: spacing.xs, marginBottom: spacing.xl },
   footer: { flexDirection: 'row', justifyContent: 'center', marginTop: spacing.lg },
+  flex: { flex: 1 },
+  consent: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, marginBottom: spacing.lg },
+  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
 });
