@@ -53,7 +53,7 @@ export default function ProfileScreen() {
   // One clear entry point per role, most important first
   const role = user?.role;
   const top: typeof MENU_ITEMS = [];
-  if (role === 'ADMIN') top.push({ id: 'ops', label: 'Admin', icon: Settings, route: '/ops' });
+  if (role === 'ADMIN') top.push({ id: 'console', label: 'Admin console', icon: Settings, route: '/console' });
   if (role === 'WAREHOUSE' || role === 'PICKUP_AGENT') top.push({ id: 'ops', label: 'Kuwana Operations', icon: Truck, route: '/ops' });
   if (role === 'STORE_STAFF') top.push({ id: 'store-orders', label: 'Store orders', icon: ClipboardList, route: '/merchant/orders' });
   if (role === 'PROVIDER') top.push({ id: 'seller-orders', label: 'Food & service orders received', icon: ClipboardList, route: '/seller/orders' });

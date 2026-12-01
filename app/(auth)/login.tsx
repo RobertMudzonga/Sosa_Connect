@@ -11,7 +11,8 @@ import { useAuthStore } from '@/src/store/auth-store';
 import { api } from '@/src/services/api';
 import { notify } from '@/src/utils/notify';
 import { getErrorMessage } from '@/src/utils/format';
-import { Mail, Lock, LogIn, Shield, Store, User as UserIcon } from 'lucide-react-native';
+import { homeFor } from '@/src/utils/role-home';
+import { Mail, Lock, LogIn, Shield, Store, Truck, User as UserIcon } from 'lucide-react-native';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -40,7 +41,7 @@ export default function LoginScreen() {
       });
       const { accessToken, refreshToken, user } = data.data;
       setAuth(accessToken, refreshToken, user);
-      router.replace('/(tabs)');
+      router.replace(homeFor(user?.role) as never);
     } catch (error: any) {
       console.error('Login error:', error.response?.data || error.message);
       notify('Login Failed', getErrorMessage(error, 'Invalid credentials'));
@@ -52,7 +53,8 @@ export default function LoginScreen() {
   // Seeded demo accounts — development builds only, never shipped to users
   const QUICK_LOGINS = !__DEV__ ? [] : [
     { label: 'Admin Account', email: 'admin@sosaconnect.zw', pass: 'Admin@Sosa2024!', icon: Shield, color: palette.primary[600] },
-    { label: 'Seller Account', email: 'emmanuel.k@example.zw', pass: 'Provider@1234!', icon: Store, color: palette.secondary[600] },
+    { label: 'Seller Account', email: 'seller.gadgets@example.zw', pass: 'Seller@1234!', icon: Store, color: palette.secondary[600] },
+    { label: 'Driver Account', email: 'rider.harare@example.zw', pass: 'Driver@1234!', icon: Truck, color: '#D97706' },
     { label: 'Buyer Account', email: 'amara.moyo@example.zw', pass: 'User@1234!', icon: UserIcon, color: palette.neutral[600] },
   ];
 

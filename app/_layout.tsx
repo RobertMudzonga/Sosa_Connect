@@ -4,9 +4,11 @@ import 'react-native-reanimated';
 
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { homeFor } from '@/src/utils/role-home';
+import { ReasonPrompt } from '@/src/components/common/ReasonPrompt';
 import { useAuthStore } from '@/src/store/auth-store';
 import { Stack, useNavigationContainerRef, useRouter, useSegments } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { theme } from '@/src/theme/colors';
 import { usePushNotifications, queryClientRef } from '@/src/services/notifications';
@@ -24,6 +26,7 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   // so wait for its `ready` event before running any redirects.
   const navigationRef = useNavigationContainerRef();
   const [navigationReady, setNavigationReady] = useState(() => navigationRef.isReady());
+  const landedRef = useRef(false);
 
   useEffect(() => {
     if (navigationReady) return;
@@ -42,10 +45,19 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
     const authenticated = !!token && !!user;
 
     if (authenticated && inAuthGroup) {
-      // Logged in but still on an auth screen → go to app
-      router.replace('/(tabs)');
+      // Logged in but still on an auth screen → go to their home
+      router.replace(homeFor(user?.role) as never);
       return;
     }
+
+    // When the app opens on the shop, staff, sellers and drivers go to their own home once.
+    // After that they can still open the shop from their menu.
+    if (authenticated && !landedRef.current) {
+      landedRef.current = true;
+      const home = homeFor(user?.role);
+      if (segments[0] === '(tabs)' && home !== '/(tabs)') router.replace(home as never);
+    }
+    if (!authenticated) landedRef.current = false;
 
     if (!authenticated && !inAuthGroup) {
       // Not logged in and not on an auth screen → go to login
@@ -110,6 +122,7 @@ function RootLayout() {
             <Stack.Screen name="shop/[slug]" options={{ title: 'Store' }} />
             <Stack.Screen name="merchant" options={{ headerShown: false }} />
             <Stack.Screen name="ops" options={{ headerShown: false }} />
+            <Stack.Screen name="console" options={{ headerShown: false }} />
             <Stack.Screen name="drive" options={{ headerShown: false }} />
             <Stack.Screen name="checkout" options={{ title: 'Checkout' }} />
             <Stack.Screen name="orders/index" options={{ title: 'My Orders' }} />
@@ -123,6 +136,7 @@ function RootLayout() {
             <Stack.Screen name="verify-phone" options={{ title: 'Verify Phone' }} />
             <Stack.Screen name="emergency-contacts" options={{ title: 'Emergency Contacts' }} />
           </Stack>
+          <ReasonPrompt />
         </AuthGuard>
         <StatusBar style="dark" />
       </ThemeProvider>

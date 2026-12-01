@@ -226,6 +226,7 @@ export function useOpsAction<TVars, TData = unknown>(fn: (vars: TVars) => Promis
     mutationFn: fn,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['ops'] });
+      qc.invalidateQueries({ queryKey: ['console'] });
       qc.invalidateQueries({ queryKey: ['returns'] });
       qc.invalidateQueries({ queryKey: ['market'] });
       qc.invalidateQueries({ queryKey: ['wallet'] });

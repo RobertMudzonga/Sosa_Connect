@@ -9,7 +9,7 @@ type MapLibre = any;
 let loading: Promise<MapLibre> | null = null;
 
 /** Load MapLibre GL JS (script + stylesheet) from the CDN once per page */
-function loadMapLibre(): Promise<MapLibre> {
+export function loadMapLibre(): Promise<MapLibre> {
   const w = window as any;
   if (w.maplibregl) return Promise.resolve(w.maplibregl);
   if (loading) return loading;

@@ -1,6 +1,7 @@
 import axios from 'axios';
 import Constants from 'expo-constants';
 import { useAuthStore } from '../store/auth-store';
+import { useReasonPrompt } from '../store/reason-prompt';
 
 import { Platform } from 'react-native';
 
@@ -59,6 +60,14 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+    // High-impact admin action: ask for a reason (showing what it will do), then retry once
+    if (error.response?.status === 428 && error.response.data?.code === 'REASON_REQUIRED' && originalRequest && !originalRequest._reasonAsked) {
+      originalRequest._reasonAsked = true;
+      const reason = await useReasonPrompt.getState().ask(error.response.data.effect ?? 'This change is recorded in the audit log.');
+      if (!reason) return Promise.reject(Object.assign(new Error('Cancelled'), { cancelled: true, response: { data: { message: 'Cancelled' } } }));
+      originalRequest.headers['X-Audit-Reason'] = encodeURIComponent(reason);
+      return api(originalRequest);
+    }
     if (error.response?.status === 401 && originalRequest && !originalRequest._retry && !isAuthEndpoint(originalRequest.url)) {
       originalRequest._retry = true;
       try {
