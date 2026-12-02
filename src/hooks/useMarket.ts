@@ -144,6 +144,8 @@ export interface MarketOrder {
     etaMinutes: number | null;
     estimatedAt: string | null;
     deliveryJob: { status: string; reference: string } | null;
+    /** While the parcel is on its way with a driver: who, where (when GPS is fresh) and how long */
+    tracking: { driverName: string; vehicleClass: string; vehicleReg: string | null; arrived: boolean; position: { lat: number; lng: number; at: string } | null; etaMinutes: number | null } | null;
     items: { id: string; productId: string; title: string; image: string | null; quantity: number; unitPrice: Money; lineTotal: Money; sellerName: string }[];
   }[];
   payment: { id: string; status: string; method: PaymentMethod; amount: number; currency: string; instructions: string | null; redirectUrl: string | null } | null;
@@ -233,7 +235,12 @@ export const useMarketOrder = (id?: string) =>
       const { data } = await api.get(`/market/orders/${id}`);
       return data.data as MarketOrder;
     },
-    refetchInterval: (q) => (q.state.data?.status === 'PENDING_PAYMENT' || q.state.data?.status === 'AWAITING_DEPOSIT' ? 4000 : false),
+    refetchInterval: (q) => {
+      const o = q.state.data;
+      if (o?.status === 'PENDING_PAYMENT' || o?.status === 'AWAITING_DEPOSIT') return 4000;
+      // Live ETA while a driver has the parcel
+      return o?.shipments.some((s) => s.tracking) ? 20_000 : false;
+    },
   });
 
 export const useMarketOrders = () =>

@@ -288,6 +288,25 @@ export default function MarketOrderScreen() {
                 : ''}
               {sh.distanceKm !== null ? ` · ${sh.distanceKm} km from the store` : ''}
             </Typography>
+            {sh.tracking && (
+              <View style={[styles.tracking, { backgroundColor: sh.tracking.arrived ? t.success : t.surfaceVariant }]} accessibilityLiveRegion="polite">
+                <Truck size={18} color={sh.tracking.arrived ? '#fff' : t.accent} />
+                <View style={styles.flex}>
+                  <Typography variant="bodySm" weight="bold" color={sh.tracking.arrived ? '#fff' : t.text}>
+                    {sh.tracking.arrived
+                      ? `${sh.tracking.driverName} is outside now`
+                      : sh.tracking.etaMinutes != null
+                        ? `${sh.tracking.driverName} is on the way · about ${sh.tracking.etaMinutes} min`
+                        : `${sh.tracking.driverName} is on the way`}
+                  </Typography>
+                  <Typography variant="caption" color={sh.tracking.arrived ? '#fff' : t.textSecondary}>
+                    {sh.tracking.arrived
+                      ? 'Check the parcel, then give your 6-digit PIN.'
+                      : `${sh.tracking.vehicleReg ? `${sh.tracking.vehicleReg} · ` : ''}Give your PIN only once you have the parcel.${sh.tracking.position ? '' : ' Live location is catching up.'}`}
+                  </Typography>
+                </View>
+              </View>
+            )}
             {sh.items.map((it) => (
               <TouchableOpacity key={it.id} style={styles.item} onPress={() => router.push({ pathname: '/catalog/[slug]', params: { slug: it.productId } })}>
                 <View style={[styles.thumb, { backgroundColor: t.surfaceVariant }]}>
@@ -365,6 +384,7 @@ export default function MarketOrderScreen() {
 }
 
 const styles = StyleSheet.create({
+  tracking: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.md, padding: spacing.sm },
   flex: { flex: 1 },
   fill: { width: '100%', height: '100%' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: spacing.lg },

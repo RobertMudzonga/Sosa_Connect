@@ -45,7 +45,7 @@ export const FLEET_ENGINE = `
     map.getSource('drivers').setData({ type:'FeatureCollection', features:d.drivers.map(function(v){ return pt(v.lng,v.lat,{ busy:v.busy, html:'<b>'+esc(v.name)+'</b><br>'+esc(v.vehicle.toLowerCase())+' · '+(v.busy?'on a job':'free') }); }) });
     map.getSource('jobs').setData({ type:'FeatureCollection', features:d.jobs.filter(function(j){ return j.to; }).map(function(j){
       var late = j.minutesSoFar > j.etaMinutes;
-      return { type:'Feature', geometry:{ type:'LineString', coordinates:[[j.from.lng,j.from.lat],[j.to.lng,j.to.lat]] }, properties:{ late:late, orderId:j.orderId, html:'<b>'+esc(j.reference)+'</b><br>'+esc(j.status.toLowerCase().replace(/_/g,' '))+' · '+j.minutesSoFar+' of ~'+j.etaMinutes+' min'+(late?' · <b style=\\"color:#e34948\\">late</b>':'') } };
+      return { type:'Feature', geometry:{ type:'LineString', coordinates:[[j.from.lng,j.from.lat],[j.to.lng,j.to.lat]] }, properties:{ late:late, orderId:j.orderId, html:'<b>'+esc(j.reference)+'</b><br>'+(j.label ? esc(j.label) : esc(j.status.toLowerCase().replace(/_/g,' '))+' · '+j.minutesSoFar+' of ~'+j.etaMinutes+' min')+(!j.label && late?' · <b style=\\"color:#e34948\\">late</b>':'') } };
     }) });
     if (!fitted) {
       var pts = d.stores.map(function(s){return [s.lng,s.lat];}).concat(d.drivers.map(function(v){return [v.lng,v.lat];}));
